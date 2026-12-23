@@ -1,46 +1,46 @@
 # Lovelymons
 
-Lovelymons 是 Balatro 的 Pokermon 扩展模组，加入了新的宝可梦、小丑牌、形态、进化链、盲注、任务、道具、音效和中文本地化内容。
+Lovelymons is a fan-made expansion mod for the Balatro mod Pokermon, adding new Pokémon, Jokers, forms, evolution lines, Blinds, quests, items, sound effects, and Chinese localization content.
 
 ## Features
 
-- 新增宝可梦小丑牌与进化链
-- 新增闪光形态、超级进化和超极巨化
-- 新增宝可梦任务与 Boss 盲注
-- 新增陷阱牌、特殊道具和稀有糖果
-- 新增搭档皮卡丘与搭档伊布
-- 新增骑拉帝纳任务线
-- 支持 JokerDisplay
-- 支持中文与英文本地化
-- 包含部分宝可梦叫声和特殊提示音
+- New Pokémon Jokers and evolution lines
+- New Shiny forms, Mega Evolutions, and Gigantamax forms
+- New Pokémon quests and Boss Blinds
+- New Hazard Cards, special items, and Rare Candy
+- New Partner Pikachu and Partner Eevee
+- New Giratina quest line
+- JokerDisplay support
+- Chinese and English localization support
+- Includes some Pokémon cries and special sound cues
 
 ## Required Dependencies
 
-必须安装：
+Required:
 
 - Steamodded
 - Lovely Injector
 - Pokermon
 
-部分内容需要额外前置：
+Some content also requires:
 
-- Agarmons：原始回归、起源形态和部分 Boss 盲注
-- Pokermon-Maelmc：任务系统相关 Boss
-- Nacho's Pokermon Dip：超级具甲武者
-- Gem-Pokermon：铁荆棘
-- JokerDisplay：仅用于显示实时技能信息，不影响核心玩法
+- Agarmons: Primal Reversion, Origin forms, and some Boss Blinds
+- Pokermon-Maelmc: quest-related Boss Blinds
+- Nacho's Pokermon Dip: Mega Golisopod
+- Gem-Pokermon: Iron Thorns
+- JokerDisplay: displays live ability information only; does not affect core gameplay
 
-Lovelymons 不包含以上前置模组，请单独安装。
+Lovelymons does not include any of the dependencies above. Please install them separately.
 
 ## Installation
 
-1. 安装最新版本的 Lovely Injector
-2. 安装 Steamodded
-3. 安装 Pokermon
-4. 安装所需的其他前置模组
-5. 将 `Lovelymons` 文件夹放入：
+1. Install the latest version of Lovely Injector
+2. Install Steamodded
+3. Install Pokermon
+4. Install any other required dependencies
+5. Place the `Lovelymons` folder into:
    `Balatro/Mods/`
-6. 启动游戏并确认模组已加载
+6. Launch the game and confirm the mod has loaded
 
 ## Credits
 
