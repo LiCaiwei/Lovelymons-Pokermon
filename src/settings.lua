@@ -100,7 +100,7 @@ local function pikachu_costume_row()
         config = { align = "cm", padding = 0.2 },
         nodes = {
             create_toggle {
-                label = "启用换装皮卡丘",
+                label = localize("lovely_config_pikachu_costume"),
                 ref_table = config,
                 ref_value = "pikachu_costume",
                 callback = G.FUNCS.lovemon_pikachu_costume_style_toggle,
@@ -118,7 +118,7 @@ local function pikachu_hat_row()
         config = { align = "cm", padding = 0.2 },
         nodes = {
             create_toggle {
-                label = "启用帽子皮卡丘",
+                label = localize("lovely_config_pikachu_hat"),
                 ref_table = config,
                 ref_value = "pikachu_hats",
                 callback = G.FUNCS.lovemon_pikachu_hat_toggle,
@@ -151,7 +151,7 @@ local function bilibili_row()
         nodes = {
             UIBox_button({
                 button = "lovely_open_bilibili",
-                label = { "哔哩哔哩主页" },
+                label = { localize("lovely_bilibili") },
                 minw = 2.6,
                 minh = 0.75,
                 scale = 0.42,
