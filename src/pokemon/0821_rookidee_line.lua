@@ -136,14 +136,15 @@ local corviknight = {
 
 local gmax_corviknight = {
     name = "gmax_corviknight",
+    dependencies = { "Agarmons" },
     config = {extra = {xmult = 2, escale = 0.25}},
     loc_vars = function(self, info_queue, card)
         return {vars = {card.ability.extra.xmult}}
     end,
-    rarity = has_gmax and "agar_gmax" or "poke_mega",
+    rarity = "agar_gmax",
     cost = 12,
     gen = 8,
-    stage = has_gmax and "Gigantamax" or "Mega",
+    stage = "Gigantamax",
     ptype = "Metal",
     display_size = {w = 71 * 1.2, h = 95 * 1.2},
     blueprint_compat = true,
@@ -153,6 +154,18 @@ local gmax_corviknight = {
     calculate = function(self, card, context)
         if context.before and context.cardarea == G.jokers then
             card.lovely_gmax_corviknight_shout = false
+            if not context.blueprint and not context.retrigger_joker then
+                for _, c in ipairs((G.hand and G.hand.cards) or {}) do
+                    if c:get_id() == 13 and not c.debuff then
+                        card.lovely_gmax_corviknight_shout = true
+                        card_eval_status_text(card, "extra", nil, nil, nil, {
+                            message = shout_text("lovely_gmaxmove_gmax_corviknight", "超极巨旋风袭卷！"),
+                            colour = (G.C.RARITY and G.C.RARITY["agar_gmax"]) or G.C.RED,
+                        })
+                        break
+                    end
+                end
+            end
         end
         if held_king(card, context) then
             if context.other_card.debuff then
@@ -161,13 +174,6 @@ local gmax_corviknight = {
                     colour = G.C.RED,
                     card = card,
                 }
-            end
-            if not context.blueprint and not card.lovely_gmax_corviknight_shout then
-                card.lovely_gmax_corviknight_shout = true
-                card_eval_status_text(card, "extra", nil, nil, nil, {
-                    message = shout_text("lovely_gmaxmove_gmax_corviknight", "超极巨旋风袭卷！"),
-                    colour = (G.C.RARITY and G.C.RARITY["agar_gmax"]) or G.C.RED,
-                })
             end
             return {
                 x_mult = card.ability.extra.xmult,
@@ -179,8 +185,10 @@ local gmax_corviknight = {
     attributes = {"xmult", "rank", "king"},
 }
 
+local list = {rookidee, corvisquire, corviknight}
+if has_gmax then list[#list + 1] = gmax_corviknight end
 return {
     name = "Rookidee Line",
     enabled = true,
-    list = {rookidee, corvisquire, corviknight, gmax_corviknight},
+    list = list,
 }

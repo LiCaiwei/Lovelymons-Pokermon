@@ -47,8 +47,6 @@ if not _G.__lovely_palkia_hook and SMODS.calculate_main_scoring and SMODS.calcul
                     table.insert(state.all, c)
                 end
                 active[key] = state
-                card_eval_status_text(joker, 'extra', nil, nil, nil,
-                    {message = localize("lovely_spacial_rend"), colour = G.C.FILTER})
             end
         end
         local state = active[key]
@@ -94,6 +92,13 @@ local palkia_origin = {
     eternal_compat = true,
     in_pool = function(self)
         return false
+    end,
+    calculate = function(self, card, context)
+        if context.before and context.cardarea == G.jokers and not context.blueprint
+            and not card.debuff and G.GAME.current_round.hands_played == 0 then
+            card_eval_status_text(card, 'extra', nil, nil, nil,
+                { message = localize("lovely_spacial_rend"), colour = G.C.FILTER })
+        end
     end,
 }
 

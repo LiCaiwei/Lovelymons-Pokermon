@@ -235,6 +235,14 @@ local emboar = {
     calculate = function(self, card, context)
         local e = card.ability.extra
 
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local target, value = leftmost_held_rank()
+            if target and value > 0 then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout_text("lovely_emboar_ex", "闪焰冲锋！"), colour = G.C.MULT })
+            end
+        end
+
         if context.joker_main then
             local target, value = leftmost_held_rank()
             if target and value > 0 then
@@ -244,8 +252,6 @@ local emboar = {
                 return {
                     mult = value * (e.mult_per_rank or 2),
                     x_mult = 1 + (e.lower_count or 0) * (e.x_per_lower or 0.1),
-                    message = shout_text("lovely_emboar_ex", "闪焰冲锋！"),
-                    colour = G.C.MULT,
                 }
             end
         end
@@ -288,6 +294,17 @@ local mega_emboar = {
     calculate = function(self, card, context)
         local e = card.ability.extra
 
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local total = 0
+            for _, target in ipairs(all_visible_cards(context)) do
+                total = total + rank_value(target)
+            end
+            if total > 0 then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout_text("lovely_emboar_ex", "闪焰冲锋！"), colour = G.C.MULT })
+            end
+        end
+
         if context.joker_main then
             local total = 0
             local twos = 0
@@ -308,8 +325,6 @@ local mega_emboar = {
                 return {
                     mult = total,
                     Xmult_mod = (e.x_per_two or 2) ^ twos,
-                    message = shout_text("lovely_emboar_ex", "闪焰冲锋！"),
-                    colour = G.C.MULT,
                 }
             end
         end

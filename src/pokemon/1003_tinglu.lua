@@ -84,14 +84,19 @@ local tinglu = {
                 e.chips = e.chips + e.chip_mod
             end
         end
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local played = (G.play and G.play.cards) or context.full_hand or {}
+            local bonus = all_stone(played) and e.all_stone_bonus or 0
+            local chips = (e.chips or 0) + bonus
+            if chips > 0 then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout_text("lovely_disaster_ex", "大灾难！"), colour = G.C.CHIPS })
+            end
+        end
         if context.joker_main then
             local played = (G.play and G.play.cards) or context.full_hand or {}
             local bonus = all_stone(played) and e.all_stone_bonus or 0
             local chips = e.chips + bonus
-            if chips > 0 then
-                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil,
-                    { message = shout_text("lovely_disaster_ex", "大灾难！"), colour = G.C.CHIPS })
-            end
             return { chips = chips }
         end
         if context.after and not context.blueprint and context.main_eval then

@@ -85,22 +85,23 @@ local oshawott = {
     ptype = "Water",
     blueprint_compat = true,
     perishable_compat = false,
-    eternal_compat = false,
+    eternal_compat = true,
     hazard_poke = true,
     calculate = function(self, card, context)
         local e = card.ability.extra
         local ret
         if context.before and context.cardarea == G.jokers then
             card.lovely_oshawott_shout = false
-        end
-        if context.individual and context.cardarea == G.play and is_hazard(context.other_card) then
-            if (e.mult or 0) > 0 and not context.blueprint and not card.lovely_oshawott_shout then
+            if not context.blueprint and (e.mult or 0) > 0
+                and count_hazard(context.scoring_hand or context.full_hand) > 0 then
                 card.lovely_oshawott_shout = true
                 card_eval_status_text(card, "extra", nil, nil, nil, {
                     message = shout_text("lovely_oshawott_ex", "贝壳刃！"),
                     colour = G.C.MULT,
                 })
             end
+        end
+        if context.individual and context.cardarea == G.play and is_hazard(context.other_card) then
             ret = { mult = e.mult }
         end
         if context.end_of_round and context.game_over == false and context.main_eval and not context.blueprint then
@@ -143,7 +144,7 @@ local dewott = {
     ptype = "Water",
     blueprint_compat = true,
     perishable_compat = false,
-    eternal_compat = false,
+    eternal_compat = true,
     hazard_poke = true,
     calculate = function(self, card, context)
         local e = card.ability.extra
@@ -151,6 +152,14 @@ local dewott = {
         if context.before and context.cardarea == G.jokers then
             card.lovely_hazard_seen = {}
             card.lovely_oshawott_shout = false
+            if not context.blueprint and (e.mult or 0) > 0
+                and count_hazard(context.scoring_hand or context.full_hand) > 0 then
+                card.lovely_oshawott_shout = true
+                card_eval_status_text(card, "extra", nil, nil, nil, {
+                    message = shout_text("lovely_oshawott_ex", "贝壳刃！"),
+                    colour = G.C.MULT,
+                })
+            end
         end
         if context.repetition and context.cardarea == G.play then
             local i = play_index(context.other_card)
@@ -162,13 +171,6 @@ local dewott = {
         if context.individual and context.cardarea == G.play and is_hazard(context.other_card) then
             if not context.blueprint then
                 count_scored(card, context.other_card)
-            end
-            if (e.mult or 0) > 0 and not context.blueprint and not card.lovely_oshawott_shout then
-                card.lovely_oshawott_shout = true
-                card_eval_status_text(card, "extra", nil, nil, nil, {
-                    message = shout_text("lovely_oshawott_ex", "贝壳刃！"),
-                    colour = G.C.MULT,
-                })
             end
             ret = { mult = e.mult }
         end
@@ -190,6 +192,22 @@ local dewott = {
         if target and pokermon.can_evolve(self, card, context, target) then
             ret = ret or {}
             ret.message = pokermon.evolve(card, target)
+        end
+        if target and pokermon.can_evolve(self, card, context, target, true) and e.juiced_target ~= target then
+            e.juiced_target = target
+            local eval = function(c)
+                local x = c.ability.extra
+                local cfg = c.config.center.config
+                local cur
+                if (x.discarded or 0) >= (cfg.evo_discard or 15) then
+                    cur = "j_lovely_hisuian_samurott"
+                elseif (x.scored or 0) >= (cfg.evo_rqmt or 15) then
+                    cur = "j_lovely_samurott"
+                end
+                return x.juiced_target == target and cur == target
+                    and not next(SMODS.find_card("j_poke_everstone"))
+            end
+            juice_card_until(card, eval, true)
         end
         return ret
     end,
@@ -265,13 +283,15 @@ local hisuian_samurott = {
                 local n = count_hazard(context.full_hand)
                 if n > 0 then
                     e.mult = (e.mult or 0) + n * e.mult_mod
-                    return { message = shout_text("lovely_hisuian_samurott_ex", "秘剑·千重涛！"), colour = G.C.MULT }
+                    card_eval_status_text(card, "extra", nil, nil, nil,
+                        { message = shout_text("lovely_hisuian_samurott_ex", "秘剑·千重涛！"), colour = G.C.MULT })
                 end
             elseif context.remove_playing_cards and context.removed then
                 local n = count_hazard(context.removed)
                 if n > 0 then
                     e.x_round = (e.x_round or 0) + n * e.x_per
-                    return { message = shout_text("lovely_hisuian_samurott_ex", "秘剑·千重涛！"), colour = G.C.MULT }
+                    card_eval_status_text(card, "extra", nil, nil, nil,
+                        { message = shout_text("lovely_hisuian_samurott_ex", "秘剑·千重涛！"), colour = G.C.MULT })
                 end
             end
         end

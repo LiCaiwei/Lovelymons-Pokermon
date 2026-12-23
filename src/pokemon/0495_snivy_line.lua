@@ -195,21 +195,24 @@ local serperior = {
     calculate = function(self, card, context)
         local e = card.ability.extra
         migrate_serperior(e)
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local gap = played_gap(context)
+            if gap > 0 then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout("lovely_snivy_ex", "飞叶风暴！"), colour = G.C.MULT })
+                if (e.level_round or -1) ~= G.GAME.round
+                    and context.scoring_name and G.GAME and G.GAME.hands
+                    and G.GAME.hands[context.scoring_name] then
+                    e.level_round = G.GAME.round
+                    card.lovely_serperior_pending = context.scoring_name
+                end
+            end
+        end
         if context.joker_main then
             local gap = played_gap(context)
             if gap > 0 then
                 local mult = gap * (e.per_gap or 5)
                 local x_mult = 1 + gap * (e.x_per_gap or 0.1)
-                if not context.blueprint then
-                    card_eval_status_text(card, 'extra', nil, nil, nil,
-                        { message = shout("lovely_snivy_ex", "飞叶风暴！"), colour = G.C.MULT })
-                    if (e.level_round or -1) ~= G.GAME.round
-                        and context.scoring_name and G.GAME and G.GAME.hands
-                        and G.GAME.hands[context.scoring_name] then
-                        e.level_round = G.GAME.round
-                        card.lovely_serperior_pending = context.scoring_name
-                    end
-                end
                 return { mult = mult, x_mult = x_mult }
             end
         end

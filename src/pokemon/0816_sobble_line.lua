@@ -221,6 +221,7 @@ local inteleon = {
 
 local gmax_inteleon = {
     name = "gmax_inteleon",
+    dependencies = { "Agarmons" },
     atlas = "jokers",
     poke_no_custom_atlas = true,
     pos = { x = 12, y = 0 },
@@ -232,10 +233,10 @@ local gmax_inteleon = {
         local numerator, denominator = display_chance(card, {double_fails = true})
         return {vars = {e.plus_odds, denominator, e.xmult, numerator}}
     end,
-    rarity = has_gmax and "agar_gmax" or "poke_mega",
+    rarity = "agar_gmax",
     cost = 12,
     gen = 8,
-    stage = has_gmax and "Gigantamax" or "Mega",
+    stage = "Gigantamax",
     ptype = "Water",
     display_size = {w = 71 * 1.2, h = 95 * 1.2},
     blueprint_compat = true,
@@ -250,7 +251,7 @@ local gmax_inteleon = {
         return roll_scoring_card(card, context, card.ability.extra.chance, {
             track_fails = true,
             xmult = card.ability.extra.xmult,
-            callout = shout_text("lovely_gmax_inteleon_call", "超极巨狙击神射"),
+            callout = shout_text("lovely_gmax_inteleon_call", "超极巨狙击神射！"),
             colour = G.C.RARITY and G.C.RARITY.agar_gmax or G.C.RED,
         })
     end,
@@ -259,8 +260,10 @@ local gmax_inteleon = {
     attributes = {"mod_chance", "xmult"},
 }
 
+local list = {sobble, drizzile, inteleon}
+if has_gmax then list[#list + 1] = gmax_inteleon end
 return {
     name = "Sobble Family",
     enabled = true,
-    list = {sobble, drizzile, inteleon, gmax_inteleon},
+    list = list,
 }

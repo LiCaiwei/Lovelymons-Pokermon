@@ -44,13 +44,19 @@ local function score_hand(self, card, context, limit)
         e.hand_mult = nil
         if not pokermon.volatile_active(self, card, e.volatile) then return end
         local converted = 0
+        local will_boom = false
         for _, c in ipairs(context.scoring_hand or {}) do
+            if c and not c.debuff then will_boom = true end
             if limit and converted >= limit then break end
             if raw_is_unenhanced(c) then
                 c:set_ability(G.P_CENTERS.m_poke_seed, nil, true)
                 c:juice_up(0.3, 0.5)
                 converted = converted + 1
             end
+        end
+        if will_boom then
+            card_eval_status_text(card, 'extra', nil, nil, nil,
+                { message = localize("lovely_boom_ex"), colour = G.C.MULT })
         end
     elseif context.individual and context.cardarea == G.play
         and context.other_card and not context.other_card.debuff then
@@ -66,7 +72,6 @@ local function score_hand(self, card, context, limit)
     elseif context.joker_main and e.hand_mult then
         e.hand_mult = nil
         exhaust(card)
-        return { message = localize("lovely_boom_ex"), colour = G.C.MULT }
     elseif context.after then
         e.hand_mult = nil
     end

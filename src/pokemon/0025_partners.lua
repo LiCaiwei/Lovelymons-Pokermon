@@ -2,7 +2,7 @@ local forms = {"vaporeon","jolteon","flareon","espeon","umbreon","leafeon","glac
 local function center(i) return G.P_CENTERS["j_poke_"..forms[i]] end
 local function exclusive() return false end
 local function cash_mult()
-    return 4 * math.max(0, math.floor((G.GAME.dollars or 0)/20))
+    return 4 * math.max(0, math.floor((G.GAME.dollars or 0)/10))
 end
 local EEVEE_NAMES={{name="水伊布",key="lovely_eevee_vaporeon",hex="4FA8E0"},{name="雷伊布",key="lovely_eevee_jolteon",hex="F2D22E"},{name="火伊布",key="lovely_eevee_flareon",hex="F28C3A"},{name="太阳伊布",key="lovely_eevee_espeon",hex="C77DE0"},{name="月亮伊布",key="lovely_eevee_umbreon",hex="A8A8BC"},{name="叶伊布",key="lovely_eevee_leafeon",hex="9BCB6B"},{name="冰伊布",key="lovely_eevee_glaceon",hex="7FD8E8"},{name="仙子伊布",key="lovely_eevee_sylveon",hex="F2A0C4"}}
 local function ensure_eevee_colours()

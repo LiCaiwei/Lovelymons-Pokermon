@@ -318,15 +318,31 @@ local nightmare = {
             e.equalized = nil
         end
 
+        if context.before and context.cardarea == G.jokers and not context.blueprint
+            and (form == 1 or form == 2) then
+            local will_gain = (e.xgain or 1) > 1
+            if not will_gain then
+                for _, c in ipairs(context.scoring_hand or {}) do
+                    if (form == 1 and c.edition) or (form == 2 and c.seal) then
+                        will_gain = true
+                        break
+                    end
+                end
+            end
+            if will_gain then
+                shout(card, form == 1
+                    and shout_text("lovely_dusk_mane_ex", "日光回旋下苍穹！")
+                    or shout_text("lovely_dawn_wings_ex", "月华飞溅落灵霄！"), G.C.MULT)
+            end
+        end
+
         if context.joker_main and not context.blueprint then
             if form == 3 then
                 return
             end
             if (form == 1 or form == 2) and (e.xgain or 1) > 1 then
                 return {
-                    message = form == 1 and shout_text("lovely_dusk_mane_ex", "日光回旋下苍穹！") or shout_text("lovely_dawn_wings_ex", "月华飞溅落灵霄！"),
                     Xmult = e.xgain,
-                    colour = G.C.MULT,
                 }
             end
         end

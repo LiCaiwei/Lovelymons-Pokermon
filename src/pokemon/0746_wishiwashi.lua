@@ -94,7 +94,7 @@ local function break_up(self, card)
     self:set_sprites(card)
     card:juice_up(0.5, 0.5)
     card_eval_status_text(card, 'extra', nil, nil, nil, {
-        message = shout_text("lovely_wishiwashi_split", "解体…"),
+        message = shout_text("lovely_wishiwashi_split", "解体！"),
         colour = G.C.RED,
         instant = true,
     })
@@ -109,7 +109,7 @@ local function release(self, card)
     self:set_sprites(card)
     card:juice_up(0.5, 0.5)
     card_eval_status_text(card, 'extra', nil, nil, nil, {
-        message = shout_text("lovely_wishiwashi_split", "解体…"),
+        message = shout_text("lovely_wishiwashi_split", "解体！"),
         colour = G.C.RED,
         instant = true,
     })

@@ -57,7 +57,7 @@ local galarian_articuno = {
                     end
                 end
                 card_eval_status_text(card, 'extra', nil, nil, nil, {
-                    message = shout_text("lovely_galarian_articuno_ex", "冰冷视线"),
+                    message = shout_text("lovely_galarian_articuno_ex", "冰冷视线！"),
                     colour = G.C.PURPLE,
                 })
             end

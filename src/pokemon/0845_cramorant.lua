@@ -105,6 +105,10 @@ local cramorant = {
     calculate = function(self, card, ctx)
         if ctx.blueprint or ctx.retrigger_joker then return end
         local e = card.ability.extra
+        if ctx.before and ctx.cardarea == G.jokers and (e.kind or 0) ~= 0 and not e.spent then
+            card_eval_status_text(card, 'extra', nil, nil, nil,
+                {message=shout_text("lovely_cramorant_missile", "一口导弹！"), colour=G.C.CHIPS, instant=true})
+        end
         if ctx.pre_discard and not ctx.hook and (e.kind or 0) == 0 then
             local rank, suit
             for _, c in ipairs(ctx.full_hand or {}) do
@@ -129,15 +133,7 @@ local cramorant = {
             result.pre_func = function()
                 pose = refresh(card)
                 card.lovely_prey_pose = pose
-                G.E_MANAGER:add_event(Event({func=function()
-                    if card.lovely_prey_pose == pose and not card.removed
-                        and card.config.center.key == "j_lovely_cramorant" then
-                        card_eval_status_text(card, 'extra', nil, nil, nil,
-                            {message=shout_text("lovely_cramorant_missile", "一口导弹！"), colour=G.C.CHIPS, instant=true, delay=0.68})
-                    end
-                    return true
-                end}))
-                delay(0.85)
+                delay(0.35)
             end
             -- SMODS runs func after the main score, before extra (money/mult).
             result.func = function()

@@ -49,13 +49,18 @@ local galarian_zapdos = {
         } }
     end,
     calculate = function(self, card, context)
-        if context.joker_main then
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
             local chips = current_chips(card.ability.extra)
             if chips > 0 then
                 card_eval_status_text(card, 'extra', nil, nil, nil, {
-                    message = shout_text("lovely_galarian_zapdos_ex", "雷鸣蹴击"),
+                    message = shout_text("lovely_galarian_zapdos_ex", "雷鸣蹴击！"),
                     colour = G.C.CHIPS,
                 })
+            end
+        end
+        if context.joker_main then
+            local chips = current_chips(card.ability.extra)
+            if chips > 0 then
                 return { chips = chips }
             end
         end

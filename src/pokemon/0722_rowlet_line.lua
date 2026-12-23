@@ -61,18 +61,17 @@ local function add_perma(card, field, amount)
     card:juice_up(0.3, 0.3)
 end
 
+local pending_destroy = setmetatable({}, { __mode = "k" })
 local function destroy_after(card)
-    if not card or card.gone then return end
-    G.E_MANAGER:add_event(Event({
-        trigger = "after",
-        delay = 0.4,
-        func = function()
-            if card and not card.gone then
-                SMODS.destroy_cards({ card }, nil, true)
-            end
-            return true
-        end,
-    }))
+    if card and not card.gone then pending_destroy[card] = true end
+end
+
+local function dartrix_target(card)
+    local ex = card and card.ability and card.ability.extra
+    if not ex then return nil end
+    local cfg = card.config and card.config.center and card.config.center.config or {}
+    if (ex.trips or 0) >= (cfg.evo_trips or 5) then return "j_lovely_hisuian_decidueye" end
+    if (ex.rounds or 0) >= (cfg.evo_rounds or 5) then return "j_lovely_decidueye" end
 end
 
 local function ordered_trips(context)
@@ -187,15 +186,20 @@ local dartrix = {
             e.rounds = (e.rounds or 0) + 1
         end
 
-        local target
-        if (e.trips or 0) >= (e.evo_trips or 5) then
-            target = "j_lovely_hisuian_decidueye"
-        elseif (e.rounds or 0) >= (e.evo_rounds or 5) then
-            target = "j_lovely_decidueye"
-        end
-
+        local target = dartrix_target(card)
         if target and pokermon.can_evolve(self, card, context, target) then
             return { message = pokermon.evolve(card, target) }
+        end
+        if target and pokermon.can_evolve(self, card, context, target, true) then
+            if e.juiced_target ~= target then
+                e.juiced_target = target
+                local eval = function(c)
+                    return c.ability.extra.juiced_target == target
+                        and dartrix_target(c) == target
+                        and not next(SMODS.find_card("j_poke_everstone"))
+                end
+                juice_card_until(card, eval, true)
+            end
         end
     end,
     load = function(self, card, card_table)
@@ -225,7 +229,12 @@ local decidueye = {
     calculate = function(self, card, context)
         local e = card.ability.extra
         if context.before and context.cardarea == G.jokers then
-            card.lovely_arrow_shout = false
+            if not context.blueprint and context.scoring_name == "High Card" then
+                card_eval_status_text(card, "extra", nil, nil, nil, {
+                    message = shout_text("lovely_spirit_shackle", "缝影！"),
+                    colour = G.C.MULT,
+                })
+            end
         end
         if not (context.individual and context.cardarea == G.play and context.other_card) then return end
 
@@ -239,11 +248,6 @@ local decidueye = {
             if not context.blueprint then
                 add_perma(context.other_card, "perma_mult", e.perma_mult)
                 context.other_card.ability.return_to_hand = true
-                if not card.lovely_arrow_shout then
-                    card.lovely_arrow_shout = true
-                    ret.message = shout_text("lovely_spirit_shackle", "缝影！")
-                    ret.colour = G.C.MULT
-                end
             end
             ret.mult = (ret.mult or 0) + e.perma_mult
         end
@@ -276,8 +280,21 @@ local hisuian_decidueye = {
     eternal_compat = true,
     calculate = function(self, card, context)
         local e = card.ability.extra
+        if context.after and context.cardarea == G.jokers and not context.blueprint then
+            local remove = {}
+            for c in pairs(pending_destroy) do
+                pending_destroy[c] = nil
+                if c and not c.gone then remove[#remove + 1] = c end
+            end
+            if #remove > 0 then SMODS.destroy_cards(remove, nil, true) end
+        end
         if context.before and context.cardarea == G.jokers then
-            card.lovely_arrow_shout = false
+            if not context.blueprint and ordered_trips(context) then
+                card_eval_status_text(card, "extra", nil, nil, nil, {
+                    message = shout_text("lovely_triple_arrows", "三连箭！"),
+                    colour = G.C.CHIPS,
+                })
+            end
         end
         if not (context.individual and context.cardarea == G.play and context.other_card) then return end
 
@@ -294,13 +311,7 @@ local hisuian_decidueye = {
             if not context.blueprint then
                 add_perma(context.other_card, "perma_bonus", e.chips)
             end
-            local ret = { chips = e.chips }
-            if not context.blueprint and not card.lovely_arrow_shout then
-                card.lovely_arrow_shout = true
-                ret.message = shout_text("lovely_triple_arrows", "三连箭！")
-                ret.colour = G.C.CHIPS
-            end
-            return ret
+            return { chips = e.chips }
         end
 
         if index == 2 then

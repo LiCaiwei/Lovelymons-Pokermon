@@ -1,36 +1,36 @@
 local MOVES = {
-    ["gmax_venusaur"] = "超极巨灰飞鞭灭",
-    ["gmax_charizard"] = "超极巨地狱灭焰",
-    ["gmax_blastoise"] = "超极巨水炮轰灭",
-    ["gmax_butterfree"] = "超极巨蝶影蛊惑",
-    ["gmax_pikachu"] = "超极巨万雷轰顶",
-    ["gmax_meowth"] = "超极巨特大金币",
-    ["gmax_machamp"] = "超极巨会心一击",
-    ["gmax_gengar"] = "超极巨幻影幽魂",
-    ["gmax_kingler"] = "超极巨激漩泡涡",
-    ["gmax_lapras"] = "超极巨极光旋律",
-    ["gmax_eevee"] = "超极巨热情拥抱",
-    ["gmax_snorlax"] = "超极巨资源再生",
-    ["gmax_melmetal"] = "超极巨液金熔击",
-    ["gmax_centiskorch"] = "超极巨百火焚野",
-    ["gmax_copperajah"] = "超极巨钢铁阵法",
-    ["gmax_urshifu_single_strike"] = "超极巨夺命一击",
-    ["gmax_urshifu_rapid_strike"] = "超极巨流水连击",
-    ["gmax_inteleon"] = "超极巨狙击神射",
-    ["gmax_garbodor"] = "超极巨臭气冲天",
-    ["gmax_drednaw"] = "超极巨岩阵以待",
+    ["gmax_venusaur"] = "超极巨灰飞鞭灭！",
+    ["gmax_charizard"] = "超极巨地狱灭焰！",
+    ["gmax_blastoise"] = "超极巨水炮轰灭！",
+    ["gmax_butterfree"] = "超极巨蝶影蛊惑！",
+    ["gmax_pikachu"] = "超极巨万雷轰顶！",
+    ["gmax_meowth"] = "超极巨特大金币！",
+    ["gmax_machamp"] = "超极巨会心一击！",
+    ["gmax_gengar"] = "超极巨幻影幽魂！",
+    ["gmax_kingler"] = "超极巨激漩泡涡！",
+    ["gmax_lapras"] = "超极巨极光旋律！",
+    ["gmax_eevee"] = "超极巨热情拥抱！",
+    ["gmax_snorlax"] = "超极巨资源再生！",
+    ["gmax_melmetal"] = "超极巨液金熔击！",
+    ["gmax_centiskorch"] = "超极巨百火焚野！",
+    ["gmax_copperajah"] = "超极巨钢铁阵法！",
+    ["gmax_urshifu_single_strike"] = "超极巨夺命一击！",
+    ["gmax_urshifu_rapid_strike"] = "超极巨流水连击！",
+    ["gmax_inteleon"] = "超极巨狙击神射！",
+    ["gmax_garbodor"] = "超极巨臭气冲天！",
+    ["gmax_drednaw"] = "超极巨岩阵以待！",
     ["gmax_corviknight"] = "超极巨旋风袭卷！",
-    ["gmax_toxtricity"] = "超极巨异毒电场",
-    ["gmax_alcremie"] = "超极巨幸福圆满",
-    ["gmax_duraludon"] = "超极巨劣化衰变",
-    ["gmax_orbeetle"] = "超极巨天道七星",
-    ["gmax_coalossal"] = "超极巨炎石喷发",
-    ["gmax_sandaconda"] = "超极巨沙尘漫天",
-    ["gmax_grimmsnarl"] = "超极巨睡魔降临",
-    ["gmax_flapple"] = "超极巨酸不溜丢",
-    ["gmax_appletun"] = "超极巨琼浆玉液",
-    ["gmax_hatterene"] = "超极巨天谴雷诛",
-    ["gmax_rillaboom"] = "超极巨狂擂乱打",
+    ["gmax_toxtricity"] = "超极巨异毒电场！",
+    ["gmax_alcremie"] = "超极巨幸福圆满！",
+    ["gmax_duraludon"] = "超极巨劣化衰变！",
+    ["gmax_orbeetle"] = "超极巨天道七星！",
+    ["gmax_coalossal"] = "超极巨炎石喷发！",
+    ["gmax_sandaconda"] = "超极巨沙尘漫天！",
+    ["gmax_grimmsnarl"] = "超极巨睡魔降临！",
+    ["gmax_flapple"] = "超极巨酸不溜丢！",
+    ["gmax_appletun"] = "超极巨琼浆玉液！",
+    ["gmax_hatterene"] = "超极巨天谴雷诛！",
+    ["gmax_rillaboom"] = "超极巨狂擂乱打！",
 }
 local function localized(name)
     local key = "lovely_gmaxmove_" .. name
@@ -69,7 +69,8 @@ if type(eval_card) == "function" then
     local raw_eval_card = eval_card
     eval_card = function(card, context)
         local a, b = raw_eval_card(card, context)
-        if context and context.joker_main and not context.blueprint and card and not card.debuff then
+        if context and context.before and context.cardarea == G.jokers
+            and not context.blueprint and card and not card.debuff then
             local move = move_of(card)
             if move then
                 card_eval_status_text(card, "extra", nil, nil, nil, {

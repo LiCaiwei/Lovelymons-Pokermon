@@ -48,13 +48,16 @@ local mega_golisopod = {
     eternal_compat = true,
     calculate = function(self, card, context)
         local e = card.ability.extra
+        if context.before and context.cardarea == G.jokers and not context.blueprint
+            and (G.GAME.current_round.hands_played == 0 or e.extra_first) then
+            card_eval_status_text(card, 'extra', nil, nil, nil,
+                { message = localize("lovely_first_impression"), colour = G.C.RED })
+        end
         if context.joker_main
             and (G.GAME.current_round.hands_played == 0 or e.extra_first) then
             e.extra_first = false
-            card_eval_status_text(card, 'extra', nil, nil, nil,
-                { message = localize("lovely_first_impression"), colour = G.C.RED })
             G.E_MANAGER:add_event(Event({
-                trigger = 'after', delay = 0.5,
+                trigger = 'after', delay = 0.25,
                 func = function()
                     if card and card.ability then card:set_debuff(true) end
                     return true

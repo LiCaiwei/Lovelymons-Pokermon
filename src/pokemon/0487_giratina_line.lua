@@ -95,7 +95,8 @@ local giratina = {
                     e.bosses = 0
                     e.rqmt = e.rqmt + e.rqmt_inc
                     target:juice_up(0.6, 0.6)
-                    return { message = localize("lovely_shadow_force"), colour = G.C.DARK_EDITION }
+                    card_eval_status_text(card, "extra", nil, nil, nil,
+                        { message = localize("lovely_shadow_force"), colour = G.C.DARK_EDITION })
                 end
             end
         end

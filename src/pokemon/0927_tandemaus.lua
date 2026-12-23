@@ -27,6 +27,10 @@ local function form_odds(cfg, form)
 end
 
 local function do_maushold_effect(self, card, context)
+    if context.before and context.cardarea == G.jokers and not context.blueprint then
+        card_eval_status_text(card, 'extra', nil, nil, nil,
+            { message = shout_text("lovely_maushold_ex", "鼠数儿！"), colour = G.C.MULT })
+    end
     if context.joker_main then
         local message_card = context.blueprint_card or card
         local cfg = self.config.extra
@@ -34,11 +38,9 @@ local function do_maushold_effect(self, card, context)
         local mult = e.mult or cfg.mult
         local trials = e.trials or cfg.trials
         local num, dem = form_odds(cfg, e.form)
-        local shout = shout_text("lovely_maushold_ex", "鼠数儿!")
         for i = 1, trials do
             if SMODS.pseudorandom_probability(card, "lovely_maushold" .. i, num, dem, "lovely_maushold") then
                 SMODS.calculate_effect({ mult = mult }, message_card)
-                card_eval_status_text(message_card, 'extra', nil, nil, nil, { message = shout })
             end
         end
     end

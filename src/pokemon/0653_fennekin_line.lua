@@ -159,10 +159,17 @@ local delphox = {
     megas = { "mega_delphox" },
     calculate = function(self, card, context)
         local e = card.ability.extra
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local n = tarot_held()
+            if n > 0 then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = localize("lovely_heat_wave"), colour = G.C.MULT })
+            end
+        end
         if context.joker_main then
             local n = tarot_held()
             if n > 0 then
-                return { x_mult = e.x_mult ^ n, message = localize("lovely_heat_wave"), colour = G.C.MULT }
+                return { x_mult = e.x_mult ^ n }
             end
         end
         if context.using_consumeable and is_tarot(context.consumeable) and not context.blueprint
@@ -172,7 +179,8 @@ local delphox = {
                 and context.consumeable.config.center
                 and context.consumeable.config.center.key
             give_random_tarot(card, "lovely_delphox_tarot_" .. G.GAME.round .. "_" .. tostring(card.sort_id or card.unique_val or 0), false, used_key)
-            return { message = localize("lovely_nasty_plot"), colour = G.C.PURPLE }
+            card_eval_status_text(card, "extra", nil, nil, nil,
+                { message = localize("lovely_nasty_plot"), colour = G.C.PURPLE })
         end
     end,
     add_to_deck = grow_slot,
@@ -198,6 +206,11 @@ local mega_delphox = {
     eternal_compat = true,
     calculate = function(self, card, context)
         local e = card.ability.extra
+        if context.before and context.cardarea == G.jokers and not context.blueprint
+            and (e.x_mult or 1) > 1 then
+            card_eval_status_text(card, 'extra', nil, nil, nil,
+                { message = localize("lovely_psychic"), colour = G.C.MULT })
+        end
         if context.using_consumeable and is_tarot(context.consumeable) and not context.blueprint then
             e.x_mult = (e.x_mult or 1) + e.x_per
             if e.tarot_round ~= G.GAME.round then
@@ -206,11 +219,12 @@ local mega_delphox = {
                     and context.consumeable.config.center
                     and context.consumeable.config.center.key
                 give_random_tarot(card, "lovely_mega_delphox_tarot_" .. G.GAME.round .. "_" .. tostring(card.sort_id or card.unique_val or 0), true, used_key)
-                return { message = localize("lovely_nasty_plot"), colour = G.C.PURPLE }
+                card_eval_status_text(card, "extra", nil, nil, nil,
+                    { message = localize("lovely_nasty_plot"), colour = G.C.PURPLE })
             end
         end
         if context.joker_main and (e.x_mult or 1) > 1 then
-            return { xmult = e.x_mult, message = localize("lovely_psychic"), colour = G.C.MULT }
+            return { xmult = e.x_mult }
         end
     end,
     add_to_deck = grow_slot,

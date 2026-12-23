@@ -93,14 +93,20 @@ local chienpao = {
                 })
             end
         end
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local glass = false
+            for _, c in ipairs(context.scoring_hand or {}) do
+                if SMODS.has_enhancement(c, 'm_glass') then glass = true break end
+            end
+            if (e.chips or 0) > 0 or (e.Xmult or 1) ~= 1 or glass then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout_text("lovely_disaster_ex", "大灾难！"), colour = G.C.CHIPS })
+            end
+        end
         if context.joker_main then
             local ret = {}
             if (e.chips or 0) > 0 then ret.chips = e.chips end
             if (e.Xmult or 1) ~= 1 then ret.x_mult = e.Xmult end
-            if (e.chips or 0) > 0 or (e.Xmult or 1) ~= 1 then
-                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil,
-                    { message = shout_text("lovely_disaster_ex", "大灾难！"), colour = G.C.CHIPS })
-            end
             return ret
         end
     end,

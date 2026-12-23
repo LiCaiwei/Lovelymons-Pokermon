@@ -42,10 +42,22 @@ local hisuian_typhlosion = {
                     target:juice_up(0.3, 0.5)
                 end
                 e.pending_x = true
-                return {
+                card_eval_status_text(card, "extra", nil, nil, nil, {
                     message = localize("lovely_negative_ex"),
                     colour = G.C.DARK_EDITION,
-                }
+                    instant = true,
+                })
+            end
+        end
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local left = G.GAME.current_round.discards_left or 0
+            local add = e.mult * left
+            local xm = e.pending_x and (1 + e.Xmult) or 1
+            if add > 0 or xm > 1 then
+                card_eval_status_text(card, "extra", nil, nil, nil, {
+                    message = localize("lovely_chaos_ex"),
+                    colour = G.C.MULT,
+                })
             end
         end
         if context.joker_main and not context.blueprint then
@@ -57,10 +69,6 @@ local hisuian_typhlosion = {
                 xm = 1 + e.Xmult
             end
             if add > 0 or xm > 1 then
-                card_eval_status_text(card, "extra", nil, nil, nil, {
-                    message = localize("lovely_chaos_ex"),
-                    colour = G.C.MULT,
-                })
                 return {
                     mult_mod = add,
                     x_mult = xm,

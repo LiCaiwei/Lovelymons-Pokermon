@@ -6,6 +6,19 @@ local UBER_SLEEVE = "sleeve_agar_ubersleeve"
 local STARTER_DECK = "b_lovely_starter"
 local STARTER_SLEEVE = "sleeve_lovely_starter"
 
+-- Steamodded dev builds can refresh dynamic mod-list areas during startup,
+-- before an overlay menu exists. Skip that one refresh; the next update with
+-- an overlay will rebuild it normally instead of indexing nil.
+if not _G.__lovely_smods_overlay_guard and SMODS and SMODS.GUI
+    and SMODS.GUI.DynamicUIManager and SMODS.GUI.DynamicUIManager.updateDynamicAreas then
+    _G.__lovely_smods_overlay_guard = true
+    local raw_update_dynamic = SMODS.GUI.DynamicUIManager.updateDynamicAreas
+    SMODS.GUI.DynamicUIManager.updateDynamicAreas = function(ui_definitions, ...)
+        if not G or not G.OVERLAY_MENU then return end
+        return raw_update_dynamic(ui_definitions, ...)
+    end
+end
+
 local function lovely_is_combo(deck_key, sleeve_key)
     if not deck_key or not sleeve_key then return false end
     return (deck_key == UBER_DECK and sleeve_key == STARTER_SLEEVE)

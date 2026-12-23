@@ -245,9 +245,10 @@ SMODS.Booster {
         created:set_cost()
         if SMODS.Stickers and SMODS.Stickers.eternal then
             SMODS.Stickers.eternal:apply(created, true)
-        else
-            created.ability.eternal = true
         end
+        -- Keep the flag explicit: some centers with eternal_compat=false can
+        -- otherwise render the sticker but still remain sellable.
+        created.ability.eternal = true
         created.debuff = nil
         created.ability.debuff = nil
         created.ability.lovely_starter_lock = true

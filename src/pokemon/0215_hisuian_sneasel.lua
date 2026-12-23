@@ -91,14 +91,20 @@ local hisuian_sneasel = {
             context.destroy_card.to_be_removed_by = nil
             return { remove = true }
         end
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local hand = context.full_hand or (G.play and G.play.cards) or {}
+            local id = cur_id()
+            if #hand == 1 and id and hand[1]:get_id() == id then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout_text("lovely_hisuian_sneasel_ex", "锐利之爪！"), colour = G.C.MULT })
+            end
+        end
         if context.joker_main and not context.blueprint then
             local hand = context.full_hand or (G.play and G.play.cards) or {}
             local id = cur_id()
             if #hand == 1 and id and hand[1]:get_id() == id then
                 e.mult = e.mult + e.mult_mod
                 card:juice_up()
-                card_eval_status_text(card, 'extra', nil, nil, nil,
-                    { message = shout_text("lovely_hisuian_sneasel_ex", "锐利之爪！"), colour = G.C.MULT })
             end
             if (e.mult or 0) > 0 then return { mult = e.mult } end
         end
@@ -157,6 +163,14 @@ local sneasler = {
             context.destroy_card.to_be_removed_by = nil
             return { remove = true }
         end
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local hand = context.full_hand or (G.play and G.play.cards) or {}
+            local id = cur_id()
+            if #hand == 1 and id and hand[1]:get_id() == id then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout_text("lovely_sneasler_ex", "毒手！"), colour = G.C.MULT })
+            end
+        end
         if context.joker_main and not context.blueprint then
             local hand = context.full_hand or (G.play and G.play.cards) or {}
             local id = cur_id()
@@ -170,8 +184,6 @@ local sneasler = {
                     e.Xmult = e.Xmult + e.Xmult_mod
                 end
                 card:juice_up()
-                card_eval_status_text(card, 'extra', nil, nil, nil,
-                    { message = shout_text("lovely_sneasler_ex", "毒手！"), colour = G.C.MULT })
             end
             local ret = {}
             local doubled = (#G.consumeables.cards == 0)

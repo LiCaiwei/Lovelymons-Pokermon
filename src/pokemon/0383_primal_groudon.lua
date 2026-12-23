@@ -42,6 +42,13 @@ local primal_groudon = {
     perishable_compat = false,
     eternal_compat = false,
     calculate = function(self, card, context)
+        if context.before and context.cardarea == G.jokers and not context.blueprint
+            and not other_primal_present() then
+            card_eval_status_text(card, "extra", nil, nil, nil, {
+                message = shout_text("lovely_primal_groudon_ex", "断崖之剑！"),
+                colour = G.C.MULT,
+            })
+        end
         if context.final_scoring_step and not context.blueprint then
             if other_primal_present() then
                 hand_chips = 1
@@ -52,10 +59,6 @@ local primal_groudon = {
             mult = m * m * m
             if not ultra_present() then hand_chips = 1 end
             card:juice_up(0.3, 0.4)
-            card_eval_status_text(card, "extra", nil, nil, nil, {
-                message = shout_text("lovely_primal_groudon_ex", "断崖之剑！"),
-                colour = G.C.MULT,
-            })
         end
     end,
 }

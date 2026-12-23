@@ -84,14 +84,22 @@ local wochien = {
             end
         end
 
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
+            local lucky = false
+            for _, c in ipairs(context.scoring_hand or {}) do
+                if SMODS.has_enhancement(c, 'm_lucky') then lucky = true break end
+            end
+            if (e.mult or 0) > 0 or (e.money_due or 0) > 0
+                or (lucky and (e.mult_mod or 0) > 0) then
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = shout_text("lovely_disaster_ex", "大灾难！"), colour = G.C.MULT })
+            end
+        end
+
         if context.joker_main then
             local ret = {}
             if (e.mult or 0) > 0 then ret.mult = e.mult end
             if (e.money_due or 0) > 0 then ret.dollars = e.money_due end
-            if next(ret) then
-                card_eval_status_text(context.blueprint_card or card, 'extra', nil, nil, nil,
-                    { message = shout_text("lovely_disaster_ex", "大灾难！"), colour = G.C.MULT })
-            end
             e.money_due = 0
             return ret
         end

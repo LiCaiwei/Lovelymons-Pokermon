@@ -128,7 +128,7 @@ local morpeko = {
             end
             G.E_MANAGER:add_event(Event({
                 trigger = 'after',
-                delay = 0.8,
+                delay = 0.35,
                 func = function()
                     if card and card.area and card.ability and type(card.ability.extra) == "table" then
                         local current = card.ability.extra

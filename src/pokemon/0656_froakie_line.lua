@@ -118,7 +118,7 @@ end
 local protean_moves = {
     Water = { key = "lovely_water_shuriken", text = "飞水手里剑！" },
     Grass = { key = "lovely_protean_grass", text = "急速折返！" },
-    Dark = { key = "lovely_protean_dark", text = "恶之波动" },
+    Dark = { key = "lovely_protean_dark", text = "恶之波动！" },
     Earth = { key = "lovely_protean_earth", text = "撒菱！" },
 }
 
@@ -136,7 +136,7 @@ local function reset_protean_type(card)
     if type(card.ability.extra) == "table" and card.ability.extra.ptype then
         card.ability.extra.ptype = base
     end
-    if changed and card.area == G.jokers then
+    if changed and card.area == G.jokers and G.GAME and G.GAME.blind then
         SMODS.recalc_debuff(card)
     end
 end

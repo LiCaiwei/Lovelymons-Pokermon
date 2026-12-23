@@ -67,6 +67,17 @@ end
 
 -- Cache the preceding rank for copies and retriggers of the same scoring card.
 local beats = setmetatable({}, {__mode = "k"})
+local function consecutive_rank(hand)
+    local last
+    for _, c in ipairs(hand or {}) do
+        if c and not c.debuff then
+            local rank = not SMODS.has_no_rank(c) and c:get_id() or nil
+            if rank and rank == last then return true end
+            last = rank
+        end
+    end
+    return false
+end
 local function make(name, stage, rarity, cost, mult, permanent, factor, evolution)
     local giant = name == "gmax_rillaboom"
     local function fresh()
@@ -77,7 +88,15 @@ local function make(name, stage, rarity, cost, mult, permanent, factor, evolutio
         local e = card.ability.extra
         if ctx.end_of_round and ctx.main_eval and not ctx.blueprint then
             e.last_rank, beats[card] = nil, nil
-        elseif ctx.before or ctx.after then
+        elseif ctx.before then
+            beats[card] = nil
+            if giant and not ctx.blueprint
+                and consecutive_rank(ctx.scoring_hand or ctx.full_hand) then
+                card_eval_status_text(card, "extra", nil, nil, nil, {
+                    message = localize("lovely_drum_solo"), colour = G.C.RED,
+                })
+            end
+        elseif ctx.after then
             beats[card] = nil
         elseif ctx.individual and ctx.cardarea == G.play and not ctx.end_of_round then
             local other = ctx.other_card
@@ -91,9 +110,6 @@ local function make(name, stage, rarity, cost, mult, permanent, factor, evolutio
             if not ctx.blueprint then e.last_rank = rank end
             if not beat.hit then return end
             if giant then
-                card_eval_status_text(card, "extra", nil, nil, nil, {
-                    message = localize("lovely_drum_solo"), colour = G.C.RED,
-                })
                 charge_random()
             elseif e.drum_bonus then
                 other.ability.perma_bonus = (other.ability.perma_bonus or 0) + e.drum_bonus
@@ -135,8 +151,9 @@ local grookey = make("grookey", "Basic", 2, 4, 8, nil, nil, "j_lovely_thwackey")
 local thwackey = make("thwackey", "One", "poke_safari", 6, 12, nil, nil, "j_lovely_rillaboom")
 local rillaboom = make("rillaboom", "Two", "poke_safari", 8, 15, nil, 1.3)
 rillaboom.gmax = has_gmax and "gmax_rillaboom" or nil
-local gmax_rillaboom = make("gmax_rillaboom", has_gmax and "Gigantamax" or "Mega",
-    has_gmax and "agar_gmax" or "poke_mega", 12, nil, nil, 1.75)
+local gmax_rillaboom = make("gmax_rillaboom", "Gigantamax",
+    "agar_gmax", 12, nil, nil, 1.75)
+gmax_rillaboom.dependencies = { "Agarmons" }
 gmax_rillaboom.atlas = "jokers"
 gmax_rillaboom.poke_no_custom_atlas = true
 gmax_rillaboom.pos = {x = 14, y = 0}
@@ -147,8 +164,10 @@ gmax_rillaboom.in_pool = function() return false end
 gmax_rillaboom.lovely_own_callout = true
 
 
+local list = {grookey, thwackey, rillaboom}
+if has_gmax then list[#list + 1] = gmax_rillaboom end
 return {
     name = "Grookey Family",
     enabled = true,
-    list = {grookey, thwackey, rillaboom, gmax_rillaboom},
+    list = list,
 }

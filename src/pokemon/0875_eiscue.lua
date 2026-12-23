@@ -112,7 +112,7 @@ local eiscue = {
                 end
                 G.E_MANAGER:add_event(Event({
                     trigger = "after",
-                    delay = 0.8,
+                    delay = 0.35,
                     blocking = false,
                     func = function()
                         if card and card.ability and card.ability.extra then

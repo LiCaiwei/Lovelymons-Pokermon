@@ -40,7 +40,7 @@ local function playing_cards_ready()
 end
 
 local function clear_debuffs()
-    if not playing_cards_ready() then return end
+    if not playing_cards_ready() or not (G.GAME and G.GAME.blind) then return end
     for _, c in ipairs(G.playing_cards) do
         SMODS.debuff_card(c, false, "lovely_crocalor")
     end

@@ -22,7 +22,7 @@ local gmax_lines = {
 }
 
 local function shout(card, context, lines)
-    if not context.joker_main or context.blueprint then return end
+    if not context.before or context.cardarea ~= G.jokers or context.blueprint then return end
     local ptype = pokermon.get_type(card)
     local key = ptype and lines[ptype]
     if not key then return end
@@ -97,7 +97,7 @@ local function reset_round(card)
                 card.ability[t:lower() .. "_sticker"] = false
             end
             e.ptype = e.kick_old_type
-            if card.area == G.jokers then SMODS.recalc_debuff(card) end
+            if card.area == G.jokers and G.GAME and G.GAME.blind then SMODS.recalc_debuff(card) end
         end
         e.kick_old_type, e.kick_old_sticker = nil, nil
     end
@@ -165,6 +165,7 @@ local function family(name, stage, cost, base, step, rounds, evolution)
             elseif ctx.before and ctx.cardarea == G.jokers then
                 e.kick_scored = nil
                 if changes_type and is_first_hand() then protean(card, ctx.scoring_hand and ctx.scoring_hand[1]) end
+                if changes_type then shout(card, ctx, gmax and gmax_lines or type_lines) end
             elseif ctx.individual and ctx.cardarea == G.play and not e.kick_scored
                 and ctx.other_card == edge(e, ctx.full_hand) and not ctx.other_card.debuff then
                 -- Count a real scoring event only once, even with Red Seals.
@@ -180,7 +181,6 @@ local function family(name, stage, cost, base, step, rounds, evolution)
             if gmax then update_gmax(card, ctx) end
         end
         if ctx.joker_main then
-            if changes_type then shout(card, ctx, gmax and gmax_lines or type_lines) end
             if gmax then return { Xmult = 1 + e.kick_gain } end
             return { mult = e.mult + e.kick_gain }
         end
@@ -204,8 +204,9 @@ local raboot = family("raboot", "One", 6, 20, 2, 5, "j_lovely_cinderace")
 local cinderace = family("cinderace", "Two", 8, 30, 3)
 cinderace.gmax = has_gmax and "gmax_cinderace" or nil
 
-local gmax_cinderace = family("gmax_cinderace", has_gmax and "Gigantamax" or "Mega", 12, nil, 1)
-gmax_cinderace.rarity = has_gmax and "agar_gmax" or "poke_mega"
+local gmax_cinderace = family("gmax_cinderace", "Gigantamax", 12, nil, 1)
+gmax_cinderace.rarity = "agar_gmax"
+gmax_cinderace.dependencies = { "Agarmons" }
 gmax_cinderace.atlas = "jokers"
 gmax_cinderace.poke_no_custom_atlas = true
 gmax_cinderace.pos = { x = 10, y = 0 }
@@ -213,8 +214,10 @@ gmax_cinderace.soul_pos = { x = 11, y = 0 }
 gmax_cinderace.display_size = { w = 71 * 1.2, h = 95 * 1.2 }
 gmax_cinderace.in_pool = function() return false end
 
+local list = { scorbunny, raboot, cinderace }
+if has_gmax then list[#list + 1] = gmax_cinderace end
 return {
     name = "Scorbunny Family",
     enabled = true,
-    list = { scorbunny, raboot, cinderace, gmax_cinderace },
+    list = list,
 }

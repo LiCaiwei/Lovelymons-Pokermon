@@ -135,6 +135,7 @@ end
 
 local old_set_ability = Card.set_ability
 function Card:set_ability(center, ...)
+    if center == nil then return self end
     -- Temporary Gigantamax replaces ability.extra. Save the look, not the ability.
     local prev = self.config and self.config.center
     local old = self.ability and self.ability.extra

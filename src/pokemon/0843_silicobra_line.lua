@@ -87,9 +87,10 @@ function snake:calculate(card, ctx)
     end
 end
 
-local giant = make("gmax_sandaconda", has_gmax and "Gigantamax" or "Mega",
-    has_gmax and "agar_gmax" or "poke_mega", 12, {chips = 50, mult = 15, held = 1.5},
+local giant = make("gmax_sandaconda", "Gigantamax",
+    "agar_gmax", 12, {chips = 50, mult = 15, held = 1.5},
     {"chips", "mult", "xmult"})
+giant.dependencies = { "Agarmons" }
 giant.display_size = {w = 71 * 1.2, h = 95 * 1.2}
 giant.perishable_compat = false
 giant.lovely_own_callout = true
@@ -103,4 +104,6 @@ function giant:calculate(card, ctx)
     if ctx.cardarea == G.hand then return {x_mult = e.held} end
 end
 
-return {name = "Silicobra Family", enabled = true, list = {baby, snake, giant}}
+local list = {baby, snake}
+if has_gmax then list[#list + 1] = giant end
+return {name = "Silicobra Family", enabled = true, list = list}

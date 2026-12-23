@@ -11,10 +11,26 @@ local function display(kind)
         text_config = {colour = G.C.WHITE},
         calc_function = function(card)
             local e, v = card.ability.extra, card.joker_display_values
-            v.chips = "+" .. e.chips
+            local selected = (G.hand and G.hand.highlighted) or {}
+            local chips, mult, factor = 0, 0, 0
+            for _, c in ipairs(selected) do
+                if not c.debuff then
+                    if kind == "baby" and pokermon.is_desert(c) then
+                        chips = chips + (e.chips or 0)
+                    elseif kind == "snake" then
+                        if c:is_suit("Diamonds") then chips = chips + (e.chips or 0) end
+                        if SMODS.has_enhancement(c, "m_stone") then mult = mult + (e.mult or 0) end
+                        if c.config.center.key == "m_steel" then factor = e.held or 1.8 end
+                    elseif kind == "giant" and pokermon.is_desert(c) then
+                        chips = chips + (e.chips or 0)
+                        mult = mult + (e.mult or 0)
+                    end
+                end
+            end
+            v.chips = chips > 0 and ("+" .. chips) or ""
             if kind ~= "baby" then
-                v.mult = " +" .. e.mult .. " "
-                v.factor = "X" .. (e.held or 1.8)
+                v.mult = mult > 0 and (" +" .. mult .. " ") or ""
+                v.factor = factor > 0 and ("X" .. factor) or ""
             end
         end,
     }

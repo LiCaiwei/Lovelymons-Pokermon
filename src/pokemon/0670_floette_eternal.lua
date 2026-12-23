@@ -90,9 +90,11 @@ local floette_eternal = {
                 G.GAME.lovely_floette_eternal_xmult = e.x_mult
             end
         end
-        if context.joker_main and not context.blueprint then
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
             card_eval_status_text(card, 'extra', nil, nil, nil,
                 { message = localize("lovely_light_of_ruin"), colour = G.C.GOLD })
+        end
+        if context.joker_main and not context.blueprint then
             if (e.x_mult or 1) > 1 then ret = { xmult = e.x_mult } end
         end
         return ret
@@ -160,9 +162,11 @@ local mega_floette = {
         if (context.after and context.cardarea == G.jokers) or context.end_of_round then
             G.GAME.lovely_mega_floette_rep = nil
         end
-        if context.joker_main and not context.blueprint then
+        if context.before and context.cardarea == G.jokers and not context.blueprint then
             card_eval_status_text(card, 'extra', nil, nil, nil,
                 { message = localize("lovely_light_of_ruin"), colour = G.C.GOLD })
+        end
+        if context.joker_main and not context.blueprint then
             if (e.x_mult or 1) > 1 then return { xmult = e.x_mult } end
         end
     end,

@@ -131,18 +131,23 @@ local flabebe = {
         end
         if context.before and context.cardarea == G.jokers then
             card.lovely_seed_shout = false
+            for _, c in ipairs(context.scoring_hand or {}) do
+                if is_seed(c) then
+                    card.lovely_seed_shout = true
+                    if not context.blueprint then
+                        card_eval_status_text(card, "extra", nil, nil, nil, {
+                            message = localize("lovely_seed_money"),
+                            colour = G.C.MONEY,
+                        })
+                    end
+                    break
+                end
+            end
         end
         if context.individual and context.cardarea == G.play and is_seed(context.other_card) then
             ease_dollars(e.per)
             if not context.blueprint then
                 e.gain = (e.gain or 0) + e.per
-                if not card.lovely_seed_shout then
-                    card.lovely_seed_shout = true
-                    card_eval_status_text(card, "extra", nil, nil, nil, {
-                        message = localize("lovely_seed_money"),
-                        colour = G.C.MONEY,
-                    })
-                end
             end
         end
         local evo = pokermon.scaling_evo(self, card, context, "j_lovely_floette",
@@ -185,19 +190,24 @@ local floette = {
         if context.before and context.cardarea == G.jokers then
             mark_seeds(context)
             card.lovely_seed_shout = false
+            for _, c in ipairs(context.scoring_hand or {}) do
+                if is_seed(c) then
+                    card.lovely_seed_shout = true
+                    if not context.blueprint then
+                        card_eval_status_text(card, "extra", nil, nil, nil, {
+                            message = localize("lovely_seed_money"),
+                            colour = G.C.MONEY,
+                        })
+                    end
+                    break
+                end
+            end
         end
         if context.individual and context.cardarea == G.play and is_seed(context.other_card) then
             ease_dollars(e.per)
             if not context.blueprint then
                 e.gain = (e.gain or 0) + e.per
                 pokermon.grow_card(context.other_card, 1)
-                if not card.lovely_seed_shout then
-                    card.lovely_seed_shout = true
-                    card_eval_status_text(card, "extra", nil, nil, nil, {
-                        message = localize("lovely_seed_money"),
-                        colour = G.C.MONEY,
-                    })
-                end
             end
         end
         if context.after and context.cardarea == G.jokers then
@@ -249,19 +259,24 @@ local florges = {
         if context.before and context.cardarea == G.jokers then
             mark_seeds(context)
             card.lovely_seed_shout = false
+            for _, c in ipairs(context.scoring_hand or {}) do
+                if is_seed(c) then
+                    card.lovely_seed_shout = true
+                    if not context.blueprint then
+                        card_eval_status_text(card, "extra", nil, nil, nil, {
+                            message = localize("lovely_seed_money"),
+                            colour = G.C.MONEY,
+                        })
+                    end
+                    break
+                end
+            end
         end
         if context.individual and context.cardarea == G.play and is_seed(context.other_card) then
             ease_dollars(e.per)
             if not context.blueprint then
                 e.gain = (e.gain or 0) + e.per
                 pokermon.grow_card(context.other_card, 1)
-                if not card.lovely_seed_shout then
-                    card.lovely_seed_shout = true
-                    card_eval_status_text(card, "extra", nil, nil, nil, {
-                        message = localize("lovely_seed_money"),
-                        colour = G.C.MONEY,
-                    })
-                end
             end
         end
         if context.after and context.cardarea == G.jokers then
@@ -271,7 +286,8 @@ local florges = {
             local n = count_flowers()
             if n > 0 then
                 ease_dollars(n)
-                return { message = localize("lovely_bloom"), colour = G.C.MONEY }
+                card_eval_status_text(card, "extra", nil, nil, nil,
+                    { message = localize("lovely_bloom"), colour = G.C.MONEY })
             end
         end
         return ret

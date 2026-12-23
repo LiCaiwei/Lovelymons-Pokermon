@@ -49,6 +49,13 @@ local function pair_counts(scoring_hand, low_rank, high_rank)
     return low_n, high_n
 end
 
+local function has_rank_card(hand, rank)
+    for _, c in ipairs(hand or {}) do
+        if c and not c.debuff and c:get_id() == rank then return true end
+    end
+    return false
+end
+
 local litten = {
     name = "litten",
     designer = "Licaiwei",
@@ -72,8 +79,14 @@ local litten = {
         local e = card.ability.extra
         local ret
 
-        if context.before and context.cardarea == G.jokers then
-            card.lovely_litten_shout = false
+        if context.before and context.cardarea == G.jokers and not context.blueprint
+            and context.scoring_name == "Two Pair" then
+            local hand = context.scoring_hand or context.full_hand
+            local low_rank, high_rank = get_two_pair_ranks(hand)
+            if high_rank and has_rank_card(hand, high_rank) then
+                card_eval_status_text(card, "extra", nil, nil, nil,
+                    { message = shout_text("lovely_litten_ex", "击掌奇袭！"), colour = G.C.MULT })
+            end
         end
 
         if context.individual and context.cardarea == G.play
@@ -83,11 +96,6 @@ local litten = {
             local low_rank, high_rank = get_two_pair_ranks(hand)
             if high_rank and context.other_card:get_id() == high_rank then
                 ret = { mult = e.high_mult }
-                if not context.blueprint and not card.lovely_litten_shout then
-                    card.lovely_litten_shout = true
-                    ret.message = shout_text("lovely_litten_ex", "击掌奇袭！")
-                    ret.colour = G.C.MULT
-                end
             end
         end
 
@@ -131,9 +139,14 @@ local torracat = {
         local ret
 
         if context.before and context.cardarea == G.jokers then
-            card.lovely_litten_shout = false
             if context.scoring_name == "Two Pair" and not context.blueprint then
                 e.two_pairs = (e.two_pairs or 0) + 1
+                local hand = context.scoring_hand or context.full_hand
+                local low_rank, high_rank = get_two_pair_ranks(hand)
+                if high_rank and (has_rank_card(hand, high_rank) or has_rank_card(hand, low_rank)) then
+                    card_eval_status_text(card, "extra", nil, nil, nil,
+                        { message = shout_text("lovely_litten_ex", "击掌奇袭！"), colour = G.C.MULT })
+                end
             end
         end
 
@@ -148,11 +161,6 @@ local torracat = {
                     ret = { mult = e.high_mult }
                 elseif rank == low_rank then
                     ret = { chips = e.low_chips }
-                end
-                if ret and not context.blueprint and not card.lovely_litten_shout then
-                    card.lovely_litten_shout = true
-                    ret.message = shout_text("lovely_litten_ex", "击掌奇袭！")
-                    ret.colour = G.C.MULT
                 end
             end
         end
@@ -190,8 +198,15 @@ local incineroar = {
     calculate = function(self, card, context)
         local e = card.ability.extra
 
-        if context.before and context.cardarea == G.jokers then
-            card.lovely_litten_shout = false
+        if context.before and context.cardarea == G.jokers and not context.blueprint
+            and context.scoring_name == "Two Pair" then
+            local hand = context.scoring_hand or context.full_hand
+            local low_rank, high_rank = get_two_pair_ranks(hand)
+            if high_rank and low_rank
+                and (has_rank_card(hand, high_rank) or has_rank_card(hand, low_rank)) then
+                card_eval_status_text(card, "extra", nil, nil, nil,
+                    { message = shout_text("lovely_litten_ex", "击掌奇袭！"), colour = G.C.MULT })
+            end
         end
 
         if context.individual and context.cardarea == G.play
@@ -210,11 +225,6 @@ local incineroar = {
                 if ret then
                     local gap = pair_rank_gap(low_rank, high_rank)
                     if gap > 0 then ret.x_mult = 1 + gap * e.x_per_rank end
-                    if not context.blueprint and not card.lovely_litten_shout then
-                        card.lovely_litten_shout = true
-                        ret.message = shout_text("lovely_litten_ex", "击掌奇袭！")
-                        ret.colour = G.C.MULT
-                    end
                     return ret
                 end
             end

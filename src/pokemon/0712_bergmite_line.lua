@@ -68,6 +68,22 @@ local bergmite = {
             ret = ret or {}
             ret.message = pokermon.evolve(card, target)
         end
+        if target and pokermon.can_evolve(self, card, context, target, true) and e.juiced_target ~= target then
+            e.juiced_target = target
+            local eval = function(c)
+                local x = c.ability.extra
+                local cfg = c.config.center.config
+                local cur
+                if (x.stone_scored or 0) >= (cfg.evo_rqmt or 12) then
+                    cur = "j_lovely_hisuian_avalugg"
+                elseif (x.steel_scored or 0) >= (cfg.evo_rqmt or 12) then
+                    cur = "j_lovely_avalugg"
+                end
+                return x.juiced_target == target and cur == target
+                    and not next(SMODS.find_card("j_poke_everstone"))
+            end
+            juice_card_until(card, eval, true)
+        end
         return ret
     end,
     attributes = { "chips", "enhancements", "scaling_evo" },
@@ -110,7 +126,8 @@ local avalugg = {
                         return true
                     end
                 }))
-                return { message = localize("lovely_iron_defense"), colour = G.C.CHIPS }
+                card_eval_status_text(card, 'extra', nil, nil, nil,
+                    { message = localize("lovely_iron_defense"), colour = G.C.CHIPS })
             end
         end
         if context.joker_main then
@@ -153,15 +170,7 @@ local hisuian_avalugg = {
                 e.chips = (e.chips or 0) + gain
                 card_eval_status_text(card, 'chips', gain, nil, nil,
                     { message = localize("lovely_glacial_lance"), colour = G.C.CHIPS })
-                G.E_MANAGER:add_event(Event({
-                    trigger = 'after', delay = 0.4,
-                    func = function()
-                        if target and not target.gone then
-                            SMODS.destroy_cards({ target }, nil, true)
-                        end
-                        return true
-                    end
-                }))
+                SMODS.destroy_cards({ target }, nil, true)
             end
         end
         if context.joker_main then

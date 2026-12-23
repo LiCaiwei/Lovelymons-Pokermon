@@ -69,7 +69,7 @@ local galarian_moltres = {
                 pending_level_hand = hand_name
                 pending_level_count = count
                 card_eval_status_text(card, 'extra', nil, nil, nil, {
-                    message = shout_text("lovely_galarian_moltres_ex", "怒火中烧"),
+                    message = shout_text("lovely_galarian_moltres_ex", "怒火中烧！"),
                     colour = G.C.DARK_EDITION,
                 })
             end

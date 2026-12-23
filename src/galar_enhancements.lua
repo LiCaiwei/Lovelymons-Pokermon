@@ -20,8 +20,9 @@ return function(wild)
         if i == 3 and not wild then e.hits = 0 end
         local j = {
             name=names[i], gen=8, designer="Licaiwei", ptype=wild and "Psychic" or "Dark",
-            stage=({"Basic","One","Two",gmax and "Gigantamax" or "Mega"})[i],
-            rarity=({1,2,"poke_safari",gmax and "agar_gmax" or "poke_mega"})[i], cost=({4,6,8,12})[i],
+            stage=({"Basic","One","Two","Gigantamax"})[i],
+            rarity=({1,2,"poke_safari","agar_gmax"})[i], cost=({4,6,8,12})[i],
+            dependencies=i==4 and {"Agarmons"} or nil,
             config={extra=e, evo_rqmt=i==2 and 15 or nil},
             attributes={giant and "xmult" or wild and "chips" or "mult", "enhancements",
                 i==1 and "round_evo" or i==2 and "scaling_evo" or "xmult"},
@@ -50,7 +51,7 @@ return function(wild)
         end
         return j
     end
-    for i=1,4 do list[i]=make(i) end
+    for i=1,(gmax and 4 or 3) do list[i]=make(i) end
 
     if wild then
         local mod=SMODS.current_mod
@@ -70,8 +71,10 @@ return function(wild)
         local function defer_refresh()
             G.E_MANAGER:add_event(Event({func=function() refresh(); return true end}))
         end
-        list[4].add_to_deck=defer_refresh
-        list[4].remove_from_deck=defer_refresh
+        if list[4] then
+            list[4].add_to_deck=defer_refresh
+            list[4].remove_from_deck=defer_refresh
+        end
     end
 
     local function normal(i)
@@ -98,7 +101,7 @@ return function(wild)
             if wild and i==3 and ctx.after and own then
                 for c in pairs(reflected) do
                     reflected[c]=nil
-                    SMODS.recalc_debuff(c)
+                    if G.GAME and G.GAME.blind then SMODS.recalc_debuff(c) end
                 end
             end
             if ctx.individual and ctx.cardarea==G.play and not ctx.end_of_round then
@@ -126,14 +129,16 @@ return function(wild)
     end
     for i=1,3 do list[i].calculate=normal(i) end
 
-    list[4].calculate=function(self,card,ctx)
-        if ctx.check_enhancement and (not wild or (ctx.other_card and ctx.other_card.playing_card)) then return {[enhancement]=true} end
-        if ctx.before and not ctx.blueprint and not ctx.retrigger_joker and next(ctx.scoring_hand or {}) then
-            card_eval_status_text(card,"extra",nil,nil,nil,{
-                message=localize("lovely_"..names[4]), colour=G.C.RARITY.agar_gmax or G.C.RED})
+    if list[4] then
+        list[4].calculate=function(self,card,ctx)
+            if ctx.check_enhancement and (not wild or (ctx.other_card and ctx.other_card.playing_card)) then return {[enhancement]=true} end
+            if ctx.before and not ctx.blueprint and not ctx.retrigger_joker and next(ctx.scoring_hand or {}) then
+                card_eval_status_text(card,"extra",nil,nil,nil,{
+                    message=localize("lovely_"..names[4]), colour=G.C.RARITY.agar_gmax or G.C.RED})
+            end
+            if ctx.individual and ctx.cardarea==G.play and not ctx.end_of_round and not ctx.other_card.debuff
+                and (wild or ctx.other_card.lucky_trigger) then return {x_mult=card.ability.extra.x_mult or 1.5} end
         end
-        if ctx.individual and ctx.cardarea==G.play and not ctx.end_of_round and not ctx.other_card.debuff
-            and (wild or ctx.other_card.lucky_trigger) then return {x_mult=card.ability.extra.x_mult or 1.5} end
     end
     return {name=names[1].." Family",enabled=true,list=list}
 end

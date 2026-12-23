@@ -277,6 +277,7 @@ end
 
 SMODS.Blind({
     key = "distorted_world",
+    dependencies = { "PokermonMaelmc" },
     name = "反转世界",
     loc_txt = {
         name = "反转世界",
@@ -714,6 +715,7 @@ end
 
 local function check_all()
     if not (G.GAME and G.jokers and G.STAGE == G.STAGES.RUN) then return end
+    if type(maelmc_add_quest) ~= "function" then return end
     migrate_quest_notices()
     check_giratina()
     check_life_destruction()

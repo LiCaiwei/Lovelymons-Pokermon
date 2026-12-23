@@ -81,9 +81,13 @@ local sprigatito = {
             end
             if #targets > 0 then
                 local target = pseudorandom_element(targets, pseudoseed("lovely_sprigatito"))
+                card_eval_status_text(card, "extra", nil, nil, nil, {
+                    message = localize("lovely_meowha_ex"),
+                    colour = G.C.MULT,
+                })
                 G.E_MANAGER:add_event(Event({
                     trigger = 'after',
-                    delay = 0.55,
+                    delay = 0.25,
                     func = function()
                         if target and not target.gone then
                             pokermon.convert_cards({ target }, { mod_conv = "m_poke_seed" }, true, true)
@@ -91,7 +95,6 @@ local sprigatito = {
                         return true
                     end
                 }))
-                return { message = localize("lovely_meowha_ex") }
             end
         end
 
@@ -199,23 +202,28 @@ local meowscarada = {
     calculate = function(self, card, context)
         if context.before and context.cardarea == G.jokers then
             card.lovely_meow_shouted = false
-            if not context.blueprint and G.GAME.current_round.hands_played == 0 then
-                local first = (context.scoring_hand or {})[1]
-                local new_type = first and first.base and suit_types[first.base.suit]
-                if new_type and pokermon.get_type(card) ~= new_type then
-                    pokermon.apply_type_sticker(card, new_type)
+            if not context.blueprint then
+                local bloom = false
+                for _, c in ipairs(context.scoring_hand or {}) do
+                    if is_seed(c) or is_flower(c) then bloom = true break end
+                end
+                if bloom then
+                    card.lovely_meow_shouted = true
+                    card_eval_status_text(card, 'extra', nil, nil, nil,
+                        { message = localize("lovely_thousand_blooms_ex"), colour = G.C.MULT })
+                end
+                if G.GAME.current_round.hands_played == 0 then
+                    local first = (context.scoring_hand or {})[1]
+                    local new_type = first and first.base and suit_types[first.base.suit]
+                    if new_type and pokermon.get_type(card) ~= new_type then
+                        pokermon.apply_type_sticker(card, new_type)
+                    end
                 end
             end
         end
 
         if context.repetition and not context.end_of_round and context.cardarea == G.play
             and (is_seed(context.other_card) or is_flower(context.other_card)) then
-            local other = context.other_card
-            if not context.blueprint and not card.lovely_meow_shouted then
-                card.lovely_meow_shouted = true
-                card_eval_status_text(other, 'extra', nil, nil, nil,
-                    { message = localize("lovely_thousand_blooms_ex") })
-            end
             return {
                 repetitions = same_type_count(card),
                 card = card,
