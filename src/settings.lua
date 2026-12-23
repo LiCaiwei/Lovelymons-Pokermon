@@ -139,9 +139,32 @@ local function ash_page()
 end
 
 local BILIBILI_URL = "https://space.bilibili.com/1264781032"
+local GITHUB_URL = "https://github.com/LiCaiwei/Lovelymons"
 
 function G.FUNCS.lovely_open_bilibili()
     love.system.openURL(BILIBILI_URL)
+end
+
+function G.FUNCS.lovely_open_github()
+    love.system.openURL(GITHUB_URL)
+end
+
+local function github_row()
+    return {
+        n = G.UIT.R,
+        config = { align = "cm", padding = 0.15 },
+        nodes = {
+            UIBox_button({
+                button = "lovely_open_github",
+                label = { "GitHub" },
+                minw = 2.6,
+                minh = 0.75,
+                scale = 0.42,
+                colour = HEX("24292F"),
+                text_colour = G.C.WHITE,
+            }),
+        },
+    }
 end
 
 local function bilibili_row()
@@ -178,6 +201,7 @@ this_mod.custom_ui = function(mod_nodes)
         previous_custom_ui(mod_nodes)
     end
     mod_nodes[#mod_nodes + 1] = flexible_spacer()
+    mod_nodes[#mod_nodes + 1] = github_row()
     mod_nodes[#mod_nodes + 1] = bilibili_row()
 end
 
