@@ -1,0 +1,349 @@
+local starter_gens = _G.lovely_starter_gens
+
+local starter_prefixes = { "j_lovely_", "j_poke_" }
+
+local function starter_key(name)
+    if not (G and G.P_CENTERS) then return nil end
+    for _, prefix in ipairs(starter_prefixes) do
+        if G.P_CENTERS[prefix .. name] then return prefix .. name end
+    end
+    local found = {}
+    for key in pairs(G.P_CENTERS) do
+        if key:match("^j_%a+_" .. name .. "$") then
+            found[#found + 1] = key
+        end
+    end
+    table.sort(found)
+    return found[1]
+end
+
+local function available_gens()
+    local out = {}
+    for _, gen in ipairs(starter_gens) do
+        local pool = {}
+        for _, name in ipairs(gen[2]) do
+            if starter_key(name) then
+                pool[#pool + 1] = name
+            end
+        end
+        if #pool > 0 then
+            out[#out + 1] = { label = gen[1], pool = pool }
+        end
+    end
+    return out
+end
+
+local function apply_effects()
+    if G.GAME.lovely_starter_applied then return end
+    G.GAME.lovely_starter_applied = true
+    local params = G.GAME.starting_params
+    params.joker_slots = params.joker_slots + 1
+    params.hands = params.hands - 1
+    params.discards = params.discards - 1
+end
+
+local function make_pack_ui(title)
+    if not G.pack_cards then
+        local size = math.max(1, (SMODS.OPENED_BOOSTER and SMODS.OPENED_BOOSTER.ability.extra) or 3)
+        G.pack_cards = CardArea(
+            G.ROOM.T.x + 9 + G.hand.T.x, G.hand.T.y,
+            math.max(1, math.min(size, 5)) * G.CARD_W * 1.1,
+            1.05 * G.CARD_H,
+            {
+                card_limit = size,
+                type = "consumeable",
+                highlight_limit = 1,
+                negative_info = true,
+            }
+        )
+    end
+    return { n = G.UIT.ROOT, config = { align = "tm", r = 0.15, colour = G.C.CLEAR, padding = 0.15 }, nodes = {
+        { n = G.UIT.R, config = { align = "cl", colour = G.C.CLEAR, r = 0.15, padding = 0.1, minh = 2, shadow = true }, nodes = {
+            { n = G.UIT.R, config = { align = "cm" }, nodes = {
+                { n = G.UIT.C, config = { align = "cm", padding = 0.1 }, nodes = {
+                    { n = G.UIT.C, config = { align = "cm", r = 0.2, colour = G.C.CLEAR, shadow = true }, nodes = {
+                        { n = G.UIT.O, config = { object = G.pack_cards } },
+                    } }
+                } }
+            } },
+            { n = G.UIT.R, config = { align = "cm" }, nodes = {} },
+            { n = G.UIT.R, config = { align = "tm" }, nodes = {
+                { n = G.UIT.C, config = { align = "tm", padding = 0.05 }, nodes = {
+                    UIBox_dyn_container({
+                        { n = G.UIT.C, config = { align = "cm", padding = 0.05, minw = 4 }, nodes = {
+                            { n = G.UIT.R, config = { align = "bm", padding = 0.05 }, nodes = {
+                                { n = G.UIT.O, config = { object = DynaText({ string = title, colours = { G.C.WHITE }, shadow = true, rotate = true, bump = true, spacing = 2, scale = 0.7, maxw = 4, pop_in = 0.5 }) } }
+                            } },
+                            { n = G.UIT.R, config = { align = "bm", padding = 0.05 }, nodes = {
+                                { n = G.UIT.O, config = { object = DynaText({ string = { localize("k_choose") .. " " }, colours = { G.C.WHITE }, shadow = true, rotate = true, bump = true, spacing = 2, scale = 0.5, pop_in = 0.7 }) } },
+                                { n = G.UIT.O, config = { object = DynaText({ string = { { ref_table = G.GAME, ref_value = "pack_choices" } }, colours = { G.C.WHITE }, shadow = true, rotate = true, bump = true, spacing = 2, scale = 0.5, pop_in = 0.7 }) } }
+                            } },
+                        } },
+                    }),
+                } },
+            } }
+        } }
+    } }
+end
+
+local function lovely_edition_type(e)
+    if not e then return nil end
+    if type(e) == "string" then return (e:gsub("^e_", "")) end
+    if type(e) == "table" then
+        local t = e.type or e.key
+        if type(t) == "string" then return (t:gsub("^e_", "")) end
+        for k, v in pairs(e) do
+            if v == true and k ~= "type" and k ~= "key" then return k end
+        end
+    end
+    return nil
+end
+
+local function lovely_clean_stickers(card)
+    if not card or not card.ability then return false end
+    local touched = false
+    for sticker_key in pairs(SMODS.Stickers or {}) do
+        if sticker_key ~= "eternal" and sticker_key ~= "pokerus" and card.ability[sticker_key] then
+            card.ability[sticker_key] = nil
+            touched = true
+        end
+    end
+    if not touched then return false end
+    local edition = card.ability.lovely_starter_edition
+    local lock = card.ability.lovely_starter_lock
+    local rus = card.ability.pokerus
+    local key = card.config and card.config.center_key
+    local center = key and G.P_CENTERS[key]
+    card.ability.lovely_starter_lock = nil
+    if center then card:set_ability(center, true, true) end
+    if rus and SMODS.Stickers and SMODS.Stickers.pokerus then
+        SMODS.Stickers.pokerus:apply(card, true)
+    end
+    if edition and not card.edition then card:set_edition(edition, true, true) end
+    if SMODS.Stickers and SMODS.Stickers.eternal then
+        SMODS.Stickers.eternal:apply(card, true)
+    else
+        card.ability.eternal = true
+    end
+    card.debuff = nil
+    card.ability.debuff = nil
+    card.ability.lovely_starter_edition = edition
+    card.ability.lovely_starter_lock = lock
+    if card.set_cost then card:set_cost() end
+    return true
+end
+
+local function open_pack(key, size)
+    local center = G.P_CENTERS[key]
+    if not center then return end
+    center.config = center.config or {}
+    center.config.extra = size
+    center.config.choose = 1
+    G.pack_cards = CardArea(
+        G.ROOM.T.x + 9 + G.hand.T.x, G.hand.T.y,
+        math.max(1, math.min(size, 5)) * G.CARD_W * 1.1,
+        1.05 * G.CARD_H,
+        {
+            card_limit = size,
+            type = "consumeable",
+            highlight_limit = 1,
+            negative_info = true,
+        }
+    )
+    local skip_anim = AG ~= nil
+    if skip_anim then AG.skip_booster_animation = true end
+    G.E_MANAGER:add_event(Event {
+        func = function()
+            local booster = SMODS.create_card { key = key, area = G.play }
+            booster.states.visible = false
+            booster.T.x = G.play.T.x + G.play.T.w / 2 - G.CARD_W * 1.27 / 2
+            booster.T.y = G.play.T.y + G.play.T.h / 2 - G.CARD_H * 1.27 / 2
+            booster.T.w = G.CARD_W * 1.27
+            booster.T.h = G.CARD_H * 1.27
+            booster.cost = 0
+            booster.from_tag = true
+            G.FUNCS.use_card({ config = { ref_table = booster } })
+            if skip_anim then
+                G.E_MANAGER:add_event(Event {
+                    func = function()
+                        AG.skip_booster_animation = false
+                        return true
+                    end,
+                })
+            end
+            return true
+        end,
+    })
+end
+
+local function lovely_defer(func)
+    if AG and AG.defer then
+        AG.defer(func)
+    else
+        G.E_MANAGER:add_event(Event {
+            func = function()
+                func()
+                return true
+            end,
+        })
+    end
+end
+
+local function offer_starter()
+    if G.GAME.lovely_starter_offered then return end
+    G.GAME.lovely_starter_offered = true
+    local gens = available_gens()
+    if #gens == 0 then return end
+    local gen = pseudorandom_element(gens, pseudoseed("lovely_starter_gen"))
+    G.GAME.lovely_starter_pool = gen.pool
+    G.GAME.lovely_starter_label = gen.label
+    lovely_defer(function()
+        lovely_defer(function()
+            open_pack("p_lovely_starter_mon", #gen.pool)
+        end)
+    end)
+end
+
+SMODS.Booster {
+    key = "starter_mon",
+    atlas = "backs",
+    pos = { x = 0, y = 0 },
+    config = { extra = 3, choose = 1 },
+    weight = 0,
+    draw_hand = false,
+    no_collection = true,
+    cost = 0,
+    create_card = function(self, card, i)
+        local pool = G.GAME.lovely_starter_pool
+        if not pool or #pool == 0 then
+            local gens = available_gens()
+            if #gens > 0 then
+                pool = pseudorandom_element(gens, pseudoseed("lovely_starter_gen")).pool
+                G.GAME.lovely_starter_pool = pool
+            else
+                pool = {}
+            end
+        end
+        local name = pool[i or 1]
+        local key = name and starter_key(name)
+        if not key then return nil end
+        local created = SMODS.create_card { set = "Joker", key = key, area = G.pack_cards, no_edition = true, skip_materialize = true }
+        created.ability.eternal = nil
+        created.ability.perishable = nil
+        created.ability.perish_tally = nil
+        created.ability.rental = nil
+        created.sticker = nil
+        created.sticker_run = nil
+        lovely_clean_stickers(created)
+        local edition = poll_edition("lovely_starter_" .. (i or 1), 1, true)
+        local ed_type = lovely_edition_type(edition)
+        if edition and ed_type == "poke_shiny" then
+            created:set_edition(edition, true, true)
+            created.ability.lovely_starter_edition = edition
+        end
+
+        created:set_cost()
+        if SMODS.Stickers and SMODS.Stickers.eternal then
+            SMODS.Stickers.eternal:apply(created, true)
+        else
+            created.ability.eternal = true
+        end
+        created.debuff = nil
+        created.ability.debuff = nil
+        created.ability.lovely_starter_lock = true
+        -- Only this pack rolls an edition. Reveal after materialization and placement.
+        local pack = G.pack_cards
+        G.E_MANAGER:add_event(Event {
+            blocking = false, blockable = false,
+            func = function()
+                if not pack or G.pack_cards ~= pack or created.removed or created.added_to_deck then return true end
+                if created.area ~= pack or (created.dissolve or 0) > 0 then return false end
+                lovely_clean_stickers(created)
+                if lovely_edition_type(created.edition) == "poke_shiny" then
+                    local shiny = G.P_CENTERS.e_poke_shiny
+                    if shiny.on_load then shiny.on_load(created) end
+                    created:juice_up(1, 0.5)
+                    play_sound(shiny.sound.sound, shiny.sound.per, shiny.sound.vol)
+                end
+                return true
+            end,
+        })
+        return created
+    end,
+    create_UIBox = function(self)
+        return make_pack_ui(localize("lovely_starter_pack_title"))
+    end,
+}
+
+SMODS.Back {
+    key = "starter",
+    atlas = "backs",
+    pos = { x = 0, y = 0 },
+    unlocked = true,
+    discovered = true,
+    config = {},
+    apply = function(self)
+        apply_effects()
+        offer_starter()
+    end,
+}
+
+if CardSleeves and CardSleeves.Sleeve then
+    CardSleeves.Sleeve {
+        key = "starter",
+        atlas = "sleeves",
+        pos = { x = 0, y = 0 },
+        unlocked = true,
+        discovered = true,
+        config = {},
+        generate_ui = nil,
+        loc_vars = function(self)
+            local key = self.key
+            if self.get_current_deck_key and self.get_current_deck_key() == "b_lovely_starter" then
+                key = "sleeve_lovely_starter_combo"
+            end
+            return { key = key }
+        end,
+        apply = function(self)
+            apply_effects()
+            offer_starter()
+            if self.get_current_deck_key and self.get_current_deck_key() == "b_lovely_starter" then
+                G.E_MANAGER:add_event(Event {
+                    trigger = "after",
+                    delay = 0.5,
+                    func = function()
+                        SMODS.add_card { key = "c_poke_pokeball" }
+                        return true
+                    end,
+                })
+            end
+        end,
+    }
+end
+
+-- 御三家卡片版本锁死：已掷出的版本不会再被刷新或替换
+if not _G.__lovely_starter_edition_lock then
+    _G.__lovely_starter_edition_lock = true
+    local lovely_set_edition_ref = Card.set_edition
+    function Card:set_edition(edition, immediate, silent, delay)
+        if self.ability and self.ability.lovely_starter_lock and G.pack_cards and self.area == G.pack_cards and not self.added_to_deck then
+            local cur = self.edition and self.edition.type or nil
+            local want = nil
+            if type(edition) == "table" then
+                for k, v in pairs(edition) do
+                    if v == true and k ~= "type" and k ~= "key" then
+                        want = k
+                        break
+                    end
+                end
+            elseif type(edition) == "string" then
+                want = edition:sub(3)
+            end
+            if want ~= cur then return end
+        end
+        return lovely_set_edition_ref(self, edition, immediate, silent, delay)
+    end
+end
+
+_G.lovely_offer_starter = offer_starter
+

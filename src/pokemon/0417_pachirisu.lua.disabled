@@ -1,0 +1,133 @@
+local PACHIRISU_KEY = "j_lovely_pachirisu"
+
+local function is_pachirisu(card)
+    return card and card.config and card.config.center and card.config.center.key == PACHIRISU_KEY
+end
+
+local function find_pachirisu(exclude)
+    if not (G.jokers and G.jokers.cards) then return nil end
+    for _, card in ipairs(G.jokers.cards) do
+        if card ~= exclude and is_pachirisu(card) and not card.debuff
+            and not card.getting_sliced and not card.gone and not card.destroyed then
+            return card
+        end
+    end
+    return nil
+end
+
+local function boss_disable_active()
+    local blind = G.GAME and G.GAME.blind
+    return blind and blind.boss and not blind.disabled and G.GAME.facing_blind
+end
+
+if not _G.__lovely_pachirisu_debuff_hook then
+    _G.__lovely_pachirisu_debuff_hook = true
+
+    local blind_debuff_depth = 0
+    local blind_draw_depth = 0
+
+    local old_blind_debuff_card = Blind.debuff_card
+    Blind.debuff_card = function(self, card, from_blind)
+        if self.name == "Crimson Heart" and not self.disabled and card.area == G.jokers
+            and card.ability.crimson_heart_chosen then
+            if is_pachirisu(card) then
+                local was_debuffed = card.debuff
+                local result = old_blind_debuff_card(self, card, from_blind)
+                if card.debuff and not was_debuffed then
+                    card_eval_status_text(card, 'extra', nil, nil, nil, {
+                        message = "看我嘛", colour = G.C.ATTENTION,
+                    })
+                end
+                return result
+            end
+            local target = find_pachirisu(card)
+            if target then
+                card.ability.crimson_heart_chosen = nil
+                target.ability.crimson_heart_chosen = true
+                old_blind_debuff_card(self, target, from_blind)
+                if target.debuff then
+                    target:juice_up(0.35, 0.4)
+                    card_eval_status_text(target, 'extra', nil, nil, nil, {
+                        message = "看我嘛", colour = G.C.ATTENTION,
+                    })
+                else
+                    target.ability.crimson_heart_chosen = nil
+                    card.ability.crimson_heart_chosen = true
+                end
+            end
+        end
+        blind_debuff_depth = blind_debuff_depth + 1
+        local result = old_blind_debuff_card(self, card, from_blind)
+        blind_debuff_depth = blind_debuff_depth - 1
+        return result
+    end
+
+    local old_blind_drawn_to_hand = Blind.drawn_to_hand
+    Blind.drawn_to_hand = function(self, ...)
+        blind_draw_depth = blind_draw_depth + 1
+        local result = old_blind_drawn_to_hand(self, ...)
+        blind_draw_depth = blind_draw_depth - 1
+        return result
+    end
+
+    local old_card_set_debuff = Card.set_debuff
+    Card.set_debuff = function(self, should_debuff, ...)
+        if should_debuff
+            and self
+            and self.area == G.jokers
+            and not self.debuff and not is_pachirisu(self)
+            and G.GAME.blind and G.GAME.blind.name ~= "Crimson Heart"
+            and not (self.ability and self.ability.perishable and self.ability.perish_tally <= 0)
+            and boss_disable_active()
+            and (blind_debuff_depth > 0 or blind_draw_depth > 0 or _G.lovely_pachirisu_force_redirect) then
+            local target = find_pachirisu(self)
+            if target then
+                target:juice_up(0.35, 0.4)
+                return old_card_set_debuff(target, true, ...)
+            end
+        end
+        return old_card_set_debuff(self, should_debuff, ...)
+    end
+end
+
+local pachirisu = {
+    name = "pachirisu",
+    config = { extra = {} },
+    loc_vars = function(self, info_queue, card)
+        return { vars = {} }
+    end,
+    rarity = 3,
+    cost = 5,
+    gen = 4,
+    stage = "Basic",
+    ptype = "Lightning",
+    blueprint_compat = false,
+    perishable_compat = true,
+    eternal_compat = true,
+    calculate = function(self, card, context)
+        if context.selling_self and not context.blueprint and not card.debuff then
+            local reset = G.GAME.round_resets
+            if reset then
+                reset.hands = (reset.hands or 4) + 1
+                reset.hands_max = math.max(reset.hands_max or reset.hands, reset.hands)
+            end
+            if G.GAME.facing_blind then
+                G.E_MANAGER:add_event(Event({
+                    trigger = "after",
+                    delay = 0.2,
+                    func = function()
+                        ease_hands_played(1)
+                        return true
+                    end,
+                }))
+            end
+        end
+    end,
+    attributes = { "hands", "debuff" },
+}
+
+return {
+    name = "Pachirisu",
+    enabled = true,
+    list = { pachirisu },
+}

@@ -1,0 +1,16 @@
+{
+  "id": "LovelyPokermon",
+  "name": "Lovelymons",
+  "version": "0.1.1",
+  "author": [ "Licaiwei" ],
+  "description": "励志把所有可爱的宝可梦都加入进来！",
+  "prefix": "lovely",
+  "main_file": "main.lua",
+  "priority": 30,
+  "icon_path": "icon.png",
+  "dependencies": [
+    "Steamodded (>=26.829.0)",
+    "Lovely (>=0.9)",
+    "Pokermon (>=3.9.2-1129a)"
+  ]
+}
