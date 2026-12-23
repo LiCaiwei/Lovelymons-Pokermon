@@ -34,7 +34,7 @@ Required:
 Some content also requires:
 
 - Agarmons: Primal Reversion, Origin forms, and some Boss Blinds
-- Pokermon-Maelmc: quest-related Boss Blinds
+- Pokermon-Maelmc: quest-related Boss Blinds and Nihilego, which Lusamine depends on
 - Nacho's Pokermon Dip: Mega Golisopod
 - Gem-Pokermon: Iron Thorns
 - JokerDisplay: displays live ability information only; does not affect core gameplay
