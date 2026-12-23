@@ -1,6 +1,10 @@
 local LUSAMINE_KEY = "j_lovely_lusamine"
 local NIHILEGO_KEY = "j_maelmc_nihilego"
 
+if not (SMODS.Mods.PokermonMaelmc and SMODS.Mods.PokermonMaelmc.can_load ~= false) then
+    return { enabled = false }
+end
+
 local function fused(card)
     return card and card.config and card.config.center and card.config.center.key == NIHILEGO_KEY
         and card.ability and card.ability.lovely_parasitized
@@ -87,6 +91,7 @@ if not _G.lovely_lusamine_collection_hook then
 end
 
 local lusamine = {
+    dependencies = { "PokermonMaelmc" },
     name = "lusamine",
     key = "lusamine",
     rarity = 3,
