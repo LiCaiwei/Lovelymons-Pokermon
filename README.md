@@ -14,15 +14,6 @@ Lovelymons is a fan-made expansion mod for the Balatro mod Pokermon, adding new 
 - Chinese and English localization support
 - Includes some Pokémon cries and special sound cues
 
-## Screenshots
-
-| | |
-|---|---|
-| ![Froakie evolution line](screenshots/evolution-line.png) | ![Gigantamax forms](screenshots/gigantamax-forms.png) |
-| Froakie evolution line | Gigantamax forms |
-| ![Partner Pikachu and Partner Eevee](screenshots/partner-pokemon.png) | ![Nihilego and Lusamine](screenshots/nihilego-lusamine.png) |
-| Partner Pikachu and Partner Eevee | Nihilego and Lusamine |
-
 ## Required Dependencies
 
 Required:
