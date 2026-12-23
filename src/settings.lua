@@ -139,7 +139,7 @@ local function ash_page()
 end
 
 local BILIBILI_URL = "https://space.bilibili.com/1264781032"
-local GITHUB_URL = "https://github.com/LiCaiwei/Lovelymons"
+local GITHUB_URL = "https://github.com/LiCaiwei/Lovelymons-Pokermon"
 
 function G.FUNCS.lovely_open_bilibili()
     love.system.openURL(BILIBILI_URL)
