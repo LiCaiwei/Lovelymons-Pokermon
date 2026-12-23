@@ -126,6 +126,26 @@ if pokermon and pokermon.energy and pokermon.energy.values then
         end
     end
 
+    if not _G.__lovely_zapdos_energy_guard and pokermon.energy.energize then
+        _G.__lovely_zapdos_energy_guard = true
+        local original_energize = pokermon.energy.energize
+        pokermon.energy.energize = function(card, etype, evolving, silent, amount, center)
+            local c = card and card.config and card.config.center
+            if c and c.key == "j_lovely_galarian_zapdos" then
+                local extra = card.ability and card.ability.extra
+                local step = pokermon.energy.values.money_mod
+                pokermon.energy.values.money_mod = 0
+                local ok, err = pcall(original_energize, card, etype, evolving, silent, amount, center)
+                pokermon.energy.values.money_mod = step
+                if type(extra) == "table" then extra.money_mod = 2 end
+                if card.ability then card.ability.money_mod_frac = nil end
+                if not ok then error(err) end
+                return
+            end
+            return original_energize(card, etype, evolving, silent, amount, center)
+        end
+    end
+
     if not _G.__lovely_energy_round then
         _G.__lovely_energy_round = true
         local original_round = pokermon.energy.round_value

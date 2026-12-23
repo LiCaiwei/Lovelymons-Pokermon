@@ -1,8 +1,7 @@
--- 默认复用 Pokermon 图集，自有图集在注册卡牌前统一加载。
+
 assert(SMODS.load_file("src/sprites.lua"))()
 assert(SMODS.load_file("src/rare_candy.lua"))()
 
--- 新牌默认使用与 name 相同的贴图；也可写 pokermon_sprite = "其他宝可梦英文名"。
 local function lovely_center(k)
     return (SMODS.Centers and SMODS.Centers[k]) or (G.P_CENTERS and G.P_CENTERS[k])
 end
@@ -32,7 +31,7 @@ local function register_with_pokermon_sprite(item)
     local card_name = item.name
     local sprite_name = item.pokermon_sprite or card_name
 
-    -- 自带图集与坐标的卡不查主 Mod 贴图表，直接按自定义图集注册。
+
     if item.atlas and item.pos then
         pokermon.Pokemon(item, item.inject_prefix or "lovely", true)
         return
@@ -45,7 +44,7 @@ local function register_with_pokermon_sprite(item)
         ))
     end
 
-    -- 主 Mod 按 item.name 查询贴图。临时换成贴图名，注册键仍使用原卡牌名。
+
     item.name = sprite_name
     pokermon.sprites.load_atlas(item)
     pokermon.sprites.load_sprites(item)
@@ -55,8 +54,7 @@ local function register_with_pokermon_sprite(item)
         error(string.format("[Lovemon] 主 Mod 贴图 '%s' 缺少图集或坐标。", tostring(sprite_name)))
     end
 
-    -- false 表示使用 Pokermon 的图集；它会补上 poke_ 图集前缀并启用对应闪光图集。
-    -- inject_prefix = "poke" 时把注册键改成 poke_<name> 并关掉 Mod 前缀，注册进主 Mod 命名空间。
+
     local prefix = item.inject_prefix
     if prefix then
         local load_pokemon_ref = pokermon.load_pokemon
@@ -83,7 +81,7 @@ SMODS.Rarity {
     end,
 }
 
--- 2. 加载宝可梦
+
 local subdir = "src/pokemon/"
 local files = NFS.getDirectoryItems(SMODS.current_mod.path .. subdir)
 local lovely_families = {}
@@ -93,8 +91,7 @@ for _, file in ipairs(files) do
     if file_type ~= "directory" and file:sub(-4) == ".lua" then
         local poke = assert(SMODS.load_file(subdir .. file))()
         if poke.enabled and poke.list then
-            -- poke.family 可以显式声明家族（支持 {key=..., form=...} 的形态条目），
-            -- 没写就按 list 里的名字自动拼一条进化链。
+
             local family = poke.family
             local prefix = poke.list[1] and poke.list[1].inject_prefix or "lovely"
             for _, item in ipairs(poke.list) do
@@ -167,7 +164,7 @@ if lovely_config.costume_pikachu == nil then lovely_config.costume_pikachu = tru
 if lovely_config.pikachu_costume == nil then lovely_config.pikachu_costume = true end
 if lovely_config.pikachu_hats == nil then lovely_config.pikachu_hats = true end
 
--- 读档时把已关闭的宝可梦从图鉴里隐藏
+
 for _, fam in ipairs(lovely_families) do
     if lovely_config[fam.config_key] == false then
         for _, k in ipairs(fam.keys) do
@@ -177,7 +174,7 @@ for _, fam in ipairs(lovely_families) do
     end
 end
 
--- 配置页：卡片总览
+
 assert(SMODS.load_file("src/config_tab.lua"))()
 
 assert(SMODS.load_file("src/pikachu_costumes.lua"))()
@@ -217,7 +214,7 @@ if _G.lovely_starter_gens then
     end
 end
 
--- 3. 加载 JokerDisplay 兼容
+
 if (SMODS.Mods["JokerDisplay"] or {}).can_load then
     local jd_dir = "src/jokerdisplay/"
     local jd_files = NFS.getDirectoryItems(SMODS.current_mod.path .. jd_dir)
@@ -245,7 +242,7 @@ if (SMODS.Mods["JokerDisplay"] or {}).can_load then
     end
 end
 
--- 3b. 数值为空时隐去显示：排队补算，每 0.1 秒最多两张，避免每帧全量重算
+
 if not _G.__lovely_jd_refresh_hook and JokerDisplay and Card and Card.update_joker_display then
     _G.__lovely_jd_refresh_hook = true
 
@@ -280,7 +277,7 @@ if not _G.__lovely_jd_refresh_hook and JokerDisplay and Card and Card.update_jok
     end
 end
 
--- 4. 负片小丑不占格子，购买时不再按当前空位拦截
+
 if G and G.FUNCS and G.FUNCS.check_for_buy_space and not G.FUNCS.lovely_negative_space then
     G.FUNCS.lovely_negative_space = true
     local orig_check_space = G.FUNCS.check_for_buy_space
@@ -293,13 +290,7 @@ if G and G.FUNCS and G.FUNCS.check_for_buy_space and not G.FUNCS.lovely_negative
     end
 end
 
--- 5. 充能硬上限（针对蓝天能量）
--- 主 Mod 的蓝天能量（c_poke_bird_energy，etype = "Bird"）有两个特权：
---   1. 对任何属性的宝可梦都有效，且不吃无色惩罚；
---   2. can_increase_energy 里遇到 etype == "Bird" 直接放行，所以能无限叠。
--- 这里给"带 lovely_energy_cap 字段的卡"补一条硬上限：
--- 无论是普通能量还是蓝天能量，能量总数都不会超过 cap + 券加成 + e_limit_up。
--- 因为 cap 用 3（等于默认上限），卡面 Energy n/3 的显示和它始终一致。
+
 if pokermon and pokermon.energy and not pokermon.energy.lovely_capped then
     pokermon.energy.lovely_capped = true
 
@@ -324,7 +315,7 @@ if pokermon and pokermon.energy and not pokermon.energy.lovely_capped then
         local cap = lovely_energy_cap(card)
         if cap then
             local room = cap - pokermon.energy.get_total_energy(card)
-            -- 只填充剩余空间，避免蓝天能量把计数推过上限（计数和数值必须同步，否则进化会重放多了）
+
             if room <= 0 then return end
             if amount > room then amount = room end
         end
@@ -332,7 +323,7 @@ if pokermon and pokermon.energy and not pokermon.energy.lovely_capped then
     end
 end
 
--- 6. 诊断：把新叶喵一家的注册结果打到控制台，方便核对（可整段删除）
+
 if G and G.P_CENTERS then
     print('[Lovemon] mod prefix = ' .. tostring(SMODS.current_mod.prefix))
     for _, key in ipairs({
@@ -344,7 +335,7 @@ if G and G.P_CENTERS then
     end
 end
 
--- 7. 跨 Mod 家族合并：图鉴里把同一家的卡并成一条
+
 if pokermon and pokermon.add_family and pokermon.get_family_list then
     local lovely_merged_families = {
         { "kubfu", "urshifu_single_strike", "urshifu_rapid_strike",
@@ -367,7 +358,7 @@ if pokermon and pokermon.add_family and pokermon.get_family_list then
     end
 end
 
--- 9. 图鉴防护：家族列表里的键按实际注册情况解析（跨 Mod 家族会拼出不存在的键），解析不到的剔除
+
 if pokermon and pokermon.get_family_keys then
     local lovely_family_keys_ref = pokermon.get_family_keys
     local lovely_key_prefixes = {
@@ -419,7 +410,7 @@ end
 
 assert(SMODS.load_file("src/dex_links.lua"))()
 
--- 搭档宝可梦与普通形态视为同一只，互相占位（拥有其中一个就不能再刷出另一个）
+
 if pokermon and pokermon.family_present and pokermon.get_family_list and not _G.__lovely_partner_same_family then
     _G.__lovely_partner_same_family = true
     local original_family_present = pokermon.family_present

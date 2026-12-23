@@ -13,21 +13,24 @@ local function shout_text(key, fallback)
     return s
 end
 
+local MONEY_MOD = 2
+local CHIP_MOD = 20
+
 local function current_chips(e)
     local round = G.GAME and G.GAME.current_round
     -- joker_main runs before Balatro consumes the hand, so describe/score
     -- the number that remains after this play.
     local hands_left = math.max(0, (round and (round.hands_left or 0) or 0) - 1)
     local dollars = ((G.GAME and G.GAME.dollars) or 0) + ((G.GAME and G.GAME.dollar_buffer) or 0)
-    local money_steps = math.floor(dollars / (e.money_mod or 5))
-    return hands_left * money_steps * (e.chip_mod or 10)
+    local money_steps = math.floor(dollars / MONEY_MOD)
+    return hands_left * money_steps * (e.chip_mod or CHIP_MOD)
 end
 
 local galarian_zapdos = {
     name = "galarian_zapdos",
     pokermon_sprite = pick_sprite({ "galarian_zapdos", "zapdos" }),
     designer = "Licaiwei&Hans",
-    config = { extra = { money_mod = 5, chip_mod = 10 } },
+    config = { extra = { money_mod = MONEY_MOD, chip_mod = CHIP_MOD } },
     rarity = 4,
     cost = 20,
     gen = 8,
@@ -40,8 +43,8 @@ local galarian_zapdos = {
     loc_vars = function(self, info_queue, center)
         local e = (center and center.ability and center.ability.extra) or self.config.extra
         return { vars = {
-            e.chip_mod or 10,
-            e.money_mod or 5,
+            e.chip_mod or CHIP_MOD,
+            MONEY_MOD,
             current_chips(e),
         } }
     end,

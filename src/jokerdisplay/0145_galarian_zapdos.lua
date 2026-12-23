@@ -11,8 +11,8 @@ return {
                 -- Preview the value after the currently selected play is made.
                 local hands_left = math.max(0, (round and (round.hands_left or 0) or 0) - 1)
                 local dollars = ((G.GAME and G.GAME.dollars) or 0) + ((G.GAME and G.GAME.dollar_buffer) or 0)
-                local money_steps = math.floor(dollars / (e.money_mod or 5))
-                local v = hands_left * money_steps * (e.chip_mod or 10)
+                local money_steps = math.floor(dollars / 2)
+                local v = hands_left * money_steps * (e.chip_mod or 20)
                 card.joker_display_values.chips = v
                 card.joker_display_values.disabled = v <= 0
             end,
