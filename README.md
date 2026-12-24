@@ -65,3 +65,11 @@ Lovelymons does not include any of the dependencies above. Please install them s
 ## Disclaimer
 
 Lovelymons is an unofficial fan-made Balatro mod. Pokémon and related characters are owned by Nintendo, Game Freak and The Pokémon Company. This project is non-commercial and is not affiliated with Nintendo, Game Freak, The Pokémon Company, or the original mod authors.
+## 许可 / License
+
+本模组采用「MIT + 禁止商业转售」的中文自定义许可，全文见 [LICENSE](LICENSE)。
+
+- **可以**：免费游玩、自由修改、放进免费整合包、用于免费视频与直播
+- **不可以**：任何形式的售卖，包括付费网盘、付费社群、电商平台、"代下载 / 代安装"收费，以及去掉署名后转发
+
+简单说：随便玩、随便改、免费带，但**不许拿去卖**。
