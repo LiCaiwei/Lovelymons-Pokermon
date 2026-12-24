@@ -55,6 +55,49 @@ local function pick_plain_hand_card()
     return pool[math.floor(pseudorandom(pseudoseed("lovely_flower_burn")) * #pool) + 1]
 end
 
+local pending = setmetatable({}, { __mode = "k" })
+
+local function tidy_hand()
+    if not G.hand or not G.hand.cards then return end
+    local keep, dropped = {}, false
+    for _, c in ipairs(G.hand.cards) do
+        if c and not (c.removed or c.destroyed or c.shattered or c.gone) then
+            keep[#keep + 1] = c
+        else
+            dropped = true
+        end
+    end
+    if not dropped then return end
+    G.hand.cards = keep
+    G.hand:align_cards()
+    if G.hand.config then G.hand.config.highlighted = nil end
+end
+
+local function queue_destroy(card)
+    if card and not card.gone then pending[card] = true end
+end
+
+local function flush_destroy()
+    local list = {}
+    for c in pairs(pending) do
+        pending[c] = nil
+        if c and not c.gone and c.area == G.hand then list[#list + 1] = c end
+    end
+    if #list > 0 then SMODS.destroy_cards(list, nil, true) end
+    if G.E_MANAGER then
+        G.E_MANAGER:add_event(Event({
+            trigger = "after",
+            delay = 0.4,
+            blocking = false,
+            blockable = false,
+            func = function()
+                tidy_hand()
+                return true
+            end,
+        }))
+    end
+end
+
 local floette_eternal = {
     name = "floette_eternal",
     designer = "Licaiwei",
@@ -84,7 +127,7 @@ local floette_eternal = {
             if not context.blueprint then
                 local target = pick_plain_hand_card()
                 if target then
-                    SMODS.destroy_cards({ target }, nil, true)
+                    queue_destroy(target)
                 end
                 e.x_mult = (e.x_mult or 1) + e.per
                 G.GAME.lovely_floette_eternal_xmult = e.x_mult
@@ -93,6 +136,9 @@ local floette_eternal = {
         if context.before and context.cardarea == G.jokers and not context.blueprint then
             card_eval_status_text(card, 'extra', nil, nil, nil,
                 { message = localize("lovely_light_of_ruin"), colour = G.C.GOLD })
+        end
+        if (context.after and context.cardarea == G.jokers) or context.end_of_round then
+            flush_destroy()
         end
         if context.joker_main and not context.blueprint then
             if (e.x_mult or 1) > 1 then ret = { xmult = e.x_mult } end
@@ -146,7 +192,7 @@ local mega_floette = {
                 end
                 local reps = others + flowers * 2
                 if #victims > 0 then
-                    SMODS.destroy_cards(victims, nil, true)
+                    for _, c in ipairs(victims) do queue_destroy(c) end
                     if reps > 0 then
                         G.GAME.lovely_mega_floette_rep = { card = played[1], reps = reps }
                     end
@@ -161,6 +207,7 @@ local mega_floette = {
         end
         if (context.after and context.cardarea == G.jokers) or context.end_of_round then
             G.GAME.lovely_mega_floette_rep = nil
+            flush_destroy()
         end
         if context.before and context.cardarea == G.jokers and not context.blueprint then
             card_eval_status_text(card, 'extra', nil, nil, nil,

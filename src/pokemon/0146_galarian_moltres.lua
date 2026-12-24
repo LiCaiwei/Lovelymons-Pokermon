@@ -33,6 +33,22 @@ local function scoring_cards(cards)
     return nil, {}
 end
 
+local function tidy_hand()
+    if not G.hand or not G.hand.cards then return end
+    local keep, dropped = {}, false
+    for _, c in ipairs(G.hand.cards) do
+        if c and not (c.removed or c.destroyed or c.shattered or c.gone) then
+            keep[#keep + 1] = c
+        else
+            dropped = true
+        end
+    end
+    if not dropped then return end
+    G.hand.cards = keep
+    G.hand:align_cards()
+    if G.hand.config then G.hand.config.highlighted = nil end
+end
+
 local galarian_moltres = {
     name = "galarian_moltres",
     pokermon_sprite = pick_sprite({ "galarian_moltres", "moltres" }),
@@ -82,6 +98,18 @@ local galarian_moltres = {
                 level_up_hand(card, pending_level_hand, false, pending_level_count)
                 pending_level_hand = nil
                 pending_level_count = 0
+            end
+            if G.E_MANAGER then
+                G.E_MANAGER:add_event(Event({
+                    trigger = "after",
+                    delay = 0.35,
+                    blocking = false,
+                    blockable = false,
+                    func = function()
+                        tidy_hand()
+                        return true
+                    end,
+                }))
             end
             return { remove = true }
         end
