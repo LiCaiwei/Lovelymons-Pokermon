@@ -2004,6 +2004,8 @@ local lovely_zh = {
     },
     misc = {
         dictionary = {
+            b_poke_item_cards = "道具牌",
+            b_poke_energy_cards = "能量牌",
             lovely_partner_move_1 = "活活气泡！",
             lovely_partner_move_2 = "麻麻电击！",
             lovely_partner_move_3 = "熊熊火爆！",

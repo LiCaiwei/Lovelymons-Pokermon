@@ -2004,6 +2004,8 @@ local lovely_en = {
     },
     misc = {
         dictionary = {
+            b_poke_item_cards = "Item Cards",
+            b_poke_energy_cards = "Energy Cards",
             lovely_partner_move_1 = "Bouncy Bubble!",
             lovely_partner_move_2 = "Buzzy Buzz!",
             lovely_partner_move_3 = "Sizzly Slide!",
