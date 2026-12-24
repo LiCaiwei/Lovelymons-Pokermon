@@ -93,6 +93,28 @@ local function check_hand()
                     end
                 end
             end
+            local sprite = c.children and c.children.center
+            local blank = not sprite or tonumber(c.T and c.T.w or 0) <= 0.01
+            if blank or c.facing == "back" then
+                print("[Lovemon blank] key=" .. tostring(c.config and c.config.center_key)
+                    .. " set=" .. tostring(c.config and c.config.center and c.config.center.set)
+                    .. " value=" .. tostring(c.base and c.base.value)
+                    .. " suit=" .. tostring(c.base and c.base.suit)
+                    .. " facing=" .. tostring(c.facing)
+                    .. " sprite=" .. tostring(sprite ~= nil)
+                    .. " w=" .. tostring(c.T and c.T.w))
+            end
+            if blank and c.playing_card then
+                pcall(function()
+                    c:set_sprites(c.config and c.config.center)
+                    c:hard_set_ST(c.T.x, c.T.y)
+                end)
+                if c.states then c.states.visible = true end
+                if c.states and c.states.click then c.states.click.can = true end
+                if c.states and c.states.hover then c.states.hover.can = true end
+                if c.states and c.states.drag then c.states.drag.can = true end
+                changed = true
+            end
         end
     end
     if changed then
