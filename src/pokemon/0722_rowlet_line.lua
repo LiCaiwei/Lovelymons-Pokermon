@@ -74,6 +74,28 @@ local function dartrix_target(card)
     if (ex.rounds or 0) >= (cfg.evo_rounds or 5) then return "j_lovely_decidueye" end
 end
 
+local function arm_wobble(card, target)
+    if not G.E_MANAGER or card.lovely_wobble == target then return end
+    card.lovely_wobble = target
+    G.E_MANAGER:add_event(Event({
+        trigger = "ease",
+        blockable = false,
+        blocking = false,
+        func = function()
+            local ex = card and card.ability and card.ability.extra
+            local live = ex and not card.gone and card.area == G.jokers
+                and not next(SMODS.find_card("j_poke_everstone"))
+            if not live or card.lovely_wobble ~= target
+                or ex.juiced_target ~= target or dartrix_target(card) ~= target then
+                if card then card.lovely_wobble = nil end
+                return true
+            end
+            card:juice_up(0.12, 0.12)
+            return false
+        end,
+    }))
+end
+
 local function ordered_trips(context)
     if context.scoring_name ~= "Three of a Kind" then return nil end
     local cards = context.scoring_hand or {}
@@ -191,15 +213,8 @@ local dartrix = {
             return { message = pokermon.evolve(card, target) }
         end
         if target and pokermon.can_evolve(self, card, context, target, true) then
-            if e.juiced_target ~= target then
-                e.juiced_target = target
-                local eval = function(c)
-                    return c.ability.extra.juiced_target == target
-                        and dartrix_target(c) == target
-                        and not next(SMODS.find_card("j_poke_everstone"))
-                end
-                juice_card_until(card, eval, true)
-            end
+            e.juiced_target = target
+            arm_wobble(card, target)
         end
     end,
     load = function(self, card, card_table)
