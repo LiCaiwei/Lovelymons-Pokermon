@@ -1884,6 +1884,18 @@ local lovely_en = {
             sleeve_lovely_distortion = {
                 name = "Distortion World Sleeve",
                 text = {
+                    "{C:red}-4{} Joker slots",
+                    "{br:2}ERROR - CONTACT STEAK",
+                    "The first Pokémon bought each {C:attention}Ante{}",
+                    "receives a {C:dark_edition}Negative{} edition",
+                },
+            },
+            sleeve_lovely_distortion_combo = {
+                name = "Distortion World Sleeve",
+                text = {
+                    "{C:red}-4{} Joker slots",
+                    "The first Pokémon bought each {C:attention}Ante{} receives a {C:dark_edition}Negative{} edition",
+                    "{br:2}ERROR - CONTACT STEAK",
                     "When also equipped with the {C:attention}Distortion World Deck{},",
                     "for each {C:dark_edition}Negative{} Pokémon you own,",
                     "{C:attention}hand size{} +1",

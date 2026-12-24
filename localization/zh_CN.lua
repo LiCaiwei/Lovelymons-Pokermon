@@ -1884,6 +1884,18 @@ local lovely_zh = {
             sleeve_lovely_distortion = {
                 name = "反转世界牌套",
                 text = {
+                    "{C:red}-4{}小丑牌槽位",
+                    "{br:2}ERROR - CONTACT STEAK",
+                    "每个{C:attention}底注{}首次购买的宝可梦",
+                    "获得{C:dark_edition}负片{}",
+                },
+            },
+            sleeve_lovely_distortion_combo = {
+                name = "反转世界牌套",
+                text = {
+                    "{C:red}-4{}小丑牌槽位",
+                    "每个{C:attention}底注{}首次购买的宝可梦获得{C:dark_edition}负片{}",
+                    "{br:2}ERROR - CONTACT STEAK",
                     "同时装备{C:attention}反转世界牌组{}时",
                     "每拥有一只{C:dark_edition}负片{}宝可梦",
                     "{C:attention}手牌上限{} +1",

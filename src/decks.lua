@@ -16,6 +16,10 @@ local function rocket_combo()
     return deck_key() == "b_lovely_rocket" and sleeve_key() == "sleeve_lovely_rocket"
 end
 
+local function distortion_active()
+    return G.GAME and (deck_key() == "b_lovely_distortion" or sleeve_key() == "sleeve_lovely_distortion")
+end
+
 local function is_pokemon(card)
     local center = card and card.config and card.config.center
     if not center then return false end
@@ -388,6 +392,19 @@ if CardSleeves and CardSleeves.Sleeve then
             end
             return { key = self.key }
         end,
+        apply = function(self)
+            if not G.GAME or G.GAME.lovely_zero_started then return end
+            G.GAME.lovely_zero_started = true
+            if not G.E_MANAGER then return end
+            G.E_MANAGER:add_event(Event {
+                trigger = "immediate",
+                func = function()
+                    local ok, err = pcall(enhance_all_cards, "start")
+                    if not ok then print("[Lovemon] zero sleeve start error: " .. tostring(err)) end
+                    return true
+                end,
+            })
+        end,
     }
 
     CardSleeves.Sleeve {
@@ -397,7 +414,16 @@ if CardSleeves and CardSleeves.Sleeve then
         config = {},
         unlocked = true,
         discovered = true,
+        loc_vars = function(self)
+            if self.get_current_deck_key and self.get_current_deck_key() == "b_lovely_distortion" then
+                return { key = "sleeve_lovely_distortion_combo" }
+            end
+            return { key = self.key }
+        end,
         apply = function(self)
+            if deck_key() ~= "b_lovely_distortion" and G.GAME and G.GAME.starting_params then
+                G.GAME.starting_params.joker_slots = G.GAME.starting_params.joker_slots - 4
+            end
             schedule_sync(0.2)
         end,
     }
@@ -476,7 +502,7 @@ if not _G.__lovely_decks_hook then
         local neutral_edition = nil
         if G.GAME and self.ability and self.ability.lovely_distortion_negative then
             if self.edition and self.edition.negative
-                and deck_key() == "b_lovely_distortion" then
+                and distortion_active() then
                 neutral_edition = self.edition
                 self.edition = nil
             elseif not (self.edition and self.edition.negative) then
@@ -496,7 +522,7 @@ if not _G.__lovely_decks_hook then
     local sell_card_ref = Card.sell_card
     function Card:sell_card()
         if G.GAME and is_pokemon(self) then
-            if deck_key() == "b_lovely_distortion"
+            if distortion_active()
                 and self.ability and self.ability.lovely_distortion_negative
                 and self.set_cost then
                 self:set_cost()
@@ -519,7 +545,7 @@ if not _G.__lovely_decks_hook then
     if G.FUNCS and type(G.FUNCS.check_for_buy_space) == "function" then
         local buy_space_ref = G.FUNCS.check_for_buy_space
         G.FUNCS.check_for_buy_space = function(card)
-            if G.GAME and deck_key() == "b_lovely_distortion" and is_pokemon(card)
+            if G.GAME and distortion_active() and is_pokemon(card)
                 and G.GAME.lovely_distortion_ante ~= G.GAME.round_resets.ante then
                 return true
             end
@@ -595,7 +621,7 @@ if not _G.__lovely_decks_hook then
 
     local calculate = SMODS.calculate_context
     SMODS.calculate_context = function(ctx, ...)
-        if G.GAME and ctx and ctx.buying_card and deck_key() == "b_lovely_distortion"
+        if G.GAME and ctx and ctx.buying_card and distortion_active()
             and is_pokemon(ctx.card) and G.GAME.lovely_distortion_ante ~= G.GAME.round_resets.ante then
             local ante = G.GAME.round_resets.ante
             if ctx.card.edition and ctx.card.edition.negative then
