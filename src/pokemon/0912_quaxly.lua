@@ -6,6 +6,8 @@ local function make(name, stage, rarity, cost, gain)
             e.chip_mod = gain
             if first then e.rounds = 5 end
         end
+        -- Reduce energy scaling for the whole family without changing its dance mechanic.
+        e.escale = 0.8
         return e
     end
     return {
@@ -64,7 +66,7 @@ local function make(name, stage, rarity, cost, gain)
             end
             if ctx.end_of_round and ctx.main_eval and not ctx.individual and not ctx.repetition then
                 if not first and not middle and not ctx.game_over then
-                    e.retained = e.retained + e.dance_chips / 5
+                    e.retained = e.retained + e.dance_chips / 10
                 end
                 e.dance_chips, e.dance_hands = 0, {}
             end
@@ -80,7 +82,7 @@ local function make(name, stage, rarity, cost, gain)
 end
 
 return {name = "Quaxly Family", enabled = true, list = {
-    make("quaxly", "Basic", 1, 4, 50),
-    make("quaxwell", "One", 2, 6, 100),
-    make("quaquaval", "Two", 2, 8, 150),
+    make("quaxly", "Basic", 1, 4, 45),
+    make("quaxwell", "One", 2, 6, 90),
+    make("quaquaval", "Two", 2, 8, 135),
 }}

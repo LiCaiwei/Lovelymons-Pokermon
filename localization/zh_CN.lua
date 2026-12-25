@@ -1332,7 +1332,7 @@ local lovely_zh = {
                     "本回合每打出一种{C:attention}牌型{}",
                     "获得{C:chips}+#1#{}筹码",
                     "击败盲注后永久保留本回合",
-                    "新增筹码的{C:attention}20%{}",
+                    "新增筹码的{C:attention}10%{}",
                     "{C:inactive,s:0.8}（当前{C:chips,s:0.8}+#2#{C:inactive,s:0.8}筹码，永久{C:chips,s:0.8}+#3#{C:inactive,s:0.8}）",
                 },
             },

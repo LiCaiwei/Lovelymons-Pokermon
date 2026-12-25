@@ -1331,7 +1331,7 @@ local lovely_en = {
                     "{br:2}ERROR - CONTACT STEAK",
                     "For each {C:attention}poker hand{} played this round,",
                     "gain {C:chips}+#1#{} Chips",
-                    "After defeating a Blind, permanently keep {C:attention}20%{}",
+                    "After defeating a Blind, permanently keep {C:attention}10%{}",
                     "of the Chips gained this round",
                     "{C:inactive,s:0.8}(Currently {C:chips,s:0.8}+#2#{C:inactive,s:0.8} Chips, permanent {C:chips,s:0.8}+#3#{C:inactive,s:0.8})",
                 },
