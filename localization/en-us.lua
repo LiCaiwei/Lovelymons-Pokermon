@@ -897,7 +897,7 @@ local lovely_en = {
                 text = {
                     "{C:mult}+#1#{} Mult",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "Only the played card on the {C:attention}#2#{} can score",
+                    "Only the {C:attention}#2#most{} scoring card can score",
                     "then switch to the other side after scoring",
                     "{br:2}ERROR - CONTACT STEAK",
                     "Each score gives {C:mult}+#3#{} Mult, increasing by {C:mult}+#3#{} each time",
@@ -911,7 +911,7 @@ local lovely_en = {
                 text = {
                     "{C:mult}+#1#{} Mult",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "Only the played card on the {C:attention}#2#{} can score",
+                    "Only the {C:attention}#2#most{} scoring card can score",
                     "then switch to the other side after scoring",
                     "{br:2}ERROR - CONTACT STEAK",
                     "Each score gives {C:mult}+#3#{} Mult, increasing by {C:mult}+#3#{} each time",
@@ -925,7 +925,7 @@ local lovely_en = {
                     "{C:mult}+#1#{} Mult",
                     "{C:attention}Protean{}",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "Only the played card on the {C:attention}#2#{} can score",
+                    "Only the {C:attention}#2#most{} scoring card can score",
                     "then switch to the other side after scoring",
                     "{br:2}ERROR - CONTACT STEAK",
                     "Each score gives {C:mult}+#3#{} Mult, increasing by {C:mult}+#3#{} each time",
@@ -938,7 +938,7 @@ local lovely_en = {
                 text = {
                     "{C:attention}Protean{}",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "Only the played card on the {C:attention}#2#{} can score",
+                    "Only the {C:attention}#2#most{} scoring card can score",
                     "then switch to the other side after scoring",
                     "{br:2}ERROR - CONTACT STEAK",
                     "Each score gives {X:mult,C:white}X#3#{} Mult, increasing by {X:mult,C:white}X#3#{} each time",

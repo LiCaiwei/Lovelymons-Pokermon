@@ -897,7 +897,7 @@ local lovely_zh = {
                 text = {
                     "{C:mult}+#1#{}倍率",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "仅{C:attention}最#2#{}的打出牌可计分",
+                    "仅{C:attention}最#2#{}的计分牌可计分",
                     "计分后换至另一侧",
                     "{br:2}ERROR - CONTACT STEAK",
                     "每次计分获得{C:mult}+#3#{}倍率并逐次{C:mult}+#3#{}",
@@ -911,7 +911,7 @@ local lovely_zh = {
                 text = {
                     "{C:mult}+#1#{}倍率",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "仅{C:attention}最#2#{}的打出牌可计分",
+                    "仅{C:attention}最#2#{}的计分牌可计分",
                     "计分后换至另一侧",
                     "{br:2}ERROR - CONTACT STEAK",
                     "每次计分获得{C:mult}+#3#{}倍率并逐次{C:mult}+#3#{}",
@@ -925,7 +925,7 @@ local lovely_zh = {
                     "{C:mult}+#1#{}倍率",
                     "{C:attention}变换自如{}",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "仅{C:attention}最#2#{}的打出牌可计分",
+                    "仅{C:attention}最#2#{}的计分牌可计分",
                     "计分后换至另一侧",
                     "{br:2}ERROR - CONTACT STEAK",
                     "每次计分获得{C:mult}+#3#{}倍率并逐次{C:mult}+#3#{}",
@@ -938,7 +938,7 @@ local lovely_zh = {
                 text = {
                     "{C:attention}变换自如{}",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "仅{C:attention}最#2#{}的打出牌可计分",
+                    "仅{C:attention}最#2#{}的计分牌可计分",
                     "计分后换至另一侧",
                     "{br:2}ERROR - CONTACT STEAK",
                     "每次计分获得{X:mult,C:white}X#3#{}倍率并逐次获得{X:mult,C:white}X#3#{}",

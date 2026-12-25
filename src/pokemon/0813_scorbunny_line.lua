@@ -113,8 +113,28 @@ local function protean(card, first)
     end
 end
 
-local function edge(e, hand)
-    return hand and hand[e.kick_right and #hand or 1]
+-- Choose from cards that really belong to the scoring set, in play order.
+-- Steamodded passes the original poker-hand set during modify_scoring_hand
+-- and the filtered set during individual scoring.
+local function scoring_edge(e, ctx)
+    local scoring = ctx.scoring_hand
+    if not scoring then return nil end
+    local hand = ctx.full_hand or scoring
+    local included = {}
+    for _, candidate in ipairs(scoring) do included[candidate] = true end
+    local splash = ctx.modify_scoring_hand and next(find_joker("Splash"))
+    local first, last, step = 1, #hand, 1
+    if e.kick_right then first, last, step = #hand, 1, -1 end
+    for i = first, last, step do
+        local candidate = hand[i]
+        local eligible = included[candidate]
+        if ctx.modify_scoring_hand then
+            -- Match Steamodded's native eligibility, including Stone/Splash.
+            eligible = (eligible or splash or SMODS.always_scores(candidate))
+                and not SMODS.never_scores(candidate)
+        end
+        if eligible then return candidate end
+    end
 end
 
 -- Restore only the limits actually deducted by the previous version.
@@ -153,8 +173,9 @@ local function family(name, stage, cost, base, step, rounds, evolution)
     local function calculate(self, card, ctx)
         local e = card.ability.extra
         if ctx.modify_scoring_hand then
-            -- Only subtract from the engine's scoring set. Never promote a kicker.
-            if not ctx.blueprint and ctx.other_card ~= edge(e, ctx.full_hand) then
+            -- Never promote a non-scoring kicker; keep the eligible edge.
+            local target = scoring_edge(e, ctx)
+            if not ctx.blueprint and target and ctx.other_card ~= target then
                 return { remove_from_hand = true }
             end
             return
@@ -167,7 +188,7 @@ local function family(name, stage, cost, base, step, rounds, evolution)
                 if changes_type and is_first_hand() then protean(card, ctx.scoring_hand and ctx.scoring_hand[1]) end
                 if changes_type then shout(card, ctx, gmax and gmax_lines or type_lines) end
             elseif ctx.individual and ctx.cardarea == G.play and not e.kick_scored
-                and ctx.other_card == edge(e, ctx.full_hand) and not ctx.other_card.debuff then
+                and ctx.other_card == scoring_edge(e, ctx) and not ctx.other_card.debuff then
                 -- Count a real scoring event only once, even with Red Seals.
                 e.kick_scored = true
                 e.kick_hits = e.kick_hits + 1
@@ -199,7 +220,7 @@ local function family(name, stage, cost, base, step, rounds, evolution)
     }
 end
 
-local scorbunny = family("scorbunny", "Basic", 4, 10, 1, 3, "j_lovely_raboot")
+local scorbunny = family("scorbunny", "Basic", 4, 10, 1, 5, "j_lovely_raboot")
 local raboot = family("raboot", "One", 6, 20, 2, 5, "j_lovely_cinderace")
 local cinderace = family("cinderace", "Two", 8, 30, 3)
 cinderace.gmax = has_gmax and "gmax_cinderace" or nil

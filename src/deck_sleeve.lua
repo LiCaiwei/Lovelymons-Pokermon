@@ -99,38 +99,62 @@ local function lovely_edition_type(e)
     return nil
 end
 
+local function lovely_starter_locked(card)
+    return card ~= nil and card.ability ~= nil and card.ability.lovely_starter_lock == true
+end
+
+-- Keep the rolled edition and the visible sprite in sync. This is visual
+-- only: never roll again or apply the edition's gameplay callback.
+local function lovely_sync_starter_shiny(card)
+    if not lovely_starter_locked(card) or lovely_edition_type(card.edition) ~= "poke_shiny" then return end
+    if card.lovely_starter_syncing_shiny then return end
+
+    local center = card.config and card.config.center
+    local sprite = card.children and card.children.center
+    local base = center and center.atlas
+    if type(base) ~= "string" or not sprite or base:sub(-5) == "Shiny" then return end
+
+    local shiny_key = base .. "Shiny"
+    local shiny_atlas = SMODS.get_atlas(shiny_key)
+    if not shiny_atlas then return end
+    if sprite.atlas == shiny_atlas or (sprite.atlas and sprite.atlas.name == shiny_key) then return end
+
+    -- Center definitions are shared, so restore the base even on errors.
+    card.lovely_starter_syncing_shiny = true
+    center.atlas = shiny_key
+    local ok, err = pcall(card.set_sprites, card, center)
+    center.atlas = base
+    card.lovely_starter_syncing_shiny = nil
+    if not ok then error(err, 0) end
+end
+
+local function lovely_is_virus_sticker(key)
+    return type(key) == "string" and string.find(key, "pokerus", 1, true) ~= nil
+end
+
 local function lovely_clean_stickers(card)
-    if not card or not card.ability then return false end
-    local touched = false
-    for sticker_key in pairs(SMODS.Stickers or {}) do
-        if sticker_key ~= "eternal" and sticker_key ~= "pokerus" and card.ability[sticker_key] then
+    if not card or not card.ability then return end
+    for sticker_key, sticker in pairs(SMODS.Stickers or {}) do
+        if sticker_key ~= "eternal" and not lovely_is_virus_sticker(sticker_key) then
+            pcall(function()
+                if type(sticker.apply) == "function" then sticker:apply(card, false) end
+            end)
             card.ability[sticker_key] = nil
-            touched = true
         end
     end
-    if not touched then return false end
-    local edition = card.ability.lovely_starter_edition
-    local lock = card.ability.lovely_starter_lock
-    local rus = card.ability.pokerus
-    local key = card.config and card.config.center_key
-    local center = key and G.P_CENTERS[key]
-    card.ability.lovely_starter_lock = nil
-    if center then card:set_ability(center, true, true) end
-    if rus and SMODS.Stickers and SMODS.Stickers.pokerus then
-        SMODS.Stickers.pokerus:apply(card, true)
-    end
-    if edition and not card.edition then card:set_edition(edition, true, true) end
-    if SMODS.Stickers and SMODS.Stickers.eternal then
-        SMODS.Stickers.eternal:apply(card, true)
-    else
-        card.ability.eternal = true
-    end
+    card.ability.perishable = nil
+    card.ability.perish_tally = nil
+    card.ability.rental = nil
+    card.pinned = nil
     card.debuff = nil
     card.ability.debuff = nil
-    card.ability.lovely_starter_edition = edition
-    card.ability.lovely_starter_lock = lock
+    if SMODS.Stickers and SMODS.Stickers.eternal then
+        pcall(function() SMODS.Stickers.eternal:apply(card, true) end)
+    end
+    card.ability.eternal = true
+    card.ability.lovely_starter_lock = true
+    lovely_sync_starter_shiny(card)
     if card.set_cost then card:set_cost() end
-    return true
 end
 
 local function open_pack(key, size)
@@ -228,30 +252,21 @@ SMODS.Booster {
         local key = name and starter_key(name)
         if not key then return nil end
         local created = SMODS.create_card { set = "Joker", key = key, area = G.pack_cards, no_edition = true, skip_materialize = true }
-        created.ability.eternal = nil
-        created.ability.perishable = nil
-        created.ability.perish_tally = nil
-        created.ability.rental = nil
         created.sticker = nil
         created.sticker_run = nil
         lovely_clean_stickers(created)
         local edition = poll_edition("lovely_starter_" .. (i or 1), 1, true)
         local ed_type = lovely_edition_type(edition)
-        if edition and ed_type == "poke_shiny" then
+        if edition and ed_type == "poke_shiny" and lovely_edition_type(created.edition) ~= "poke_shiny" then
+            -- Sticker cleanup has already locked this card. Allow exactly
+            -- this initial roll, then lock the resulting edition again.
+            created.ability.lovely_starter_lock = nil
             created:set_edition(edition, true, true)
-            created.ability.lovely_starter_edition = edition
+            created.ability.lovely_starter_lock = true
         end
+        lovely_sync_starter_shiny(created)
 
         created:set_cost()
-        if SMODS.Stickers and SMODS.Stickers.eternal then
-            SMODS.Stickers.eternal:apply(created, true)
-        end
-        -- Keep the flag explicit: some centers with eternal_compat=false can
-        -- otherwise render the sticker but still remain sellable.
-        created.ability.eternal = true
-        created.debuff = nil
-        created.ability.debuff = nil
-        created.ability.lovely_starter_lock = true
         -- Only this pack rolls an edition. Reveal after materialization and placement.
         local pack = G.pack_cards
         G.E_MANAGER:add_event(Event {
@@ -263,6 +278,7 @@ SMODS.Booster {
                 if lovely_edition_type(created.edition) == "poke_shiny" then
                     local shiny = G.P_CENTERS.e_poke_shiny
                     if shiny.on_load then shiny.on_load(created) end
+                    lovely_sync_starter_shiny(created)
                     created:juice_up(1, 0.5)
                     play_sound(shiny.sound.sound, shiny.sound.per, shiny.sound.vol)
                 end
@@ -325,21 +341,21 @@ end
 -- 御三家卡片版本锁死：已掷出的版本不会再被刷新或替换
 if not _G.__lovely_starter_edition_lock then
     _G.__lovely_starter_edition_lock = true
+    -- Rebuilds while the starter pack is open may restore the normal artwork.
+    local lovely_set_sprites_ref = Card.set_sprites
+    function Card:set_sprites(...)
+        local ret = lovely_set_sprites_ref(self, ...)
+        if G and G.pack_cards and self.area == G.pack_cards and not self.added_to_deck then
+            lovely_sync_starter_shiny(self)
+        end
+        return ret
+    end
+
     local lovely_set_edition_ref = Card.set_edition
     function Card:set_edition(edition, immediate, silent, delay)
         if self.ability and self.ability.lovely_starter_lock and G.pack_cards and self.area == G.pack_cards and not self.added_to_deck then
-            local cur = self.edition and self.edition.type or nil
-            local want = nil
-            if type(edition) == "table" then
-                for k, v in pairs(edition) do
-                    if v == true and k ~= "type" and k ~= "key" then
-                        want = k
-                        break
-                    end
-                end
-            elseif type(edition) == "string" then
-                want = edition:sub(3)
-            end
+            local cur = lovely_edition_type(self.edition)
+            local want = lovely_edition_type(edition)
             if want ~= cur then return end
         end
         return lovely_set_edition_ref(self, edition, immediate, silent, delay)
@@ -347,4 +363,66 @@ if not _G.__lovely_starter_edition_lock then
 end
 
 _G.lovely_offer_starter = offer_starter
+
+if not _G.__lovely_starter_sell_lock then
+    _G.__lovely_starter_sell_lock = true
+
+    local can_sell_ref = G.FUNCS.can_sell_card
+    if can_sell_ref then
+        G.FUNCS.can_sell_card = function(e)
+            local card = e and e.config and e.config.ref_table
+            if lovely_starter_locked(card) then
+                e.config.colour = G.C.UI.BACKGROUND_INACTIVE
+                e.config.button = nil
+                return
+            end
+            return can_sell_ref(e)
+        end
+    end
+
+    local sell_func_ref = G.FUNCS.sell_card
+    if sell_func_ref then
+        G.FUNCS.sell_card = function(e)
+            local card = e and e.config and e.config.ref_table
+            if lovely_starter_locked(card) then return end
+            return sell_func_ref(e)
+        end
+    end
+
+    local sell_card_ref = Card.sell_card
+    function Card:sell_card()
+        if lovely_starter_locked(self) then return end
+        return sell_card_ref(self)
+    end
+
+    if SMODS.is_eternal then
+        local is_eternal_ref = SMODS.is_eternal
+        SMODS.is_eternal = function(card, trigger)
+            if lovely_starter_locked(card) then return true end
+            return is_eternal_ref(card, trigger)
+        end
+    end
+
+    local add_to_deck_ref = Card.add_to_deck
+    function Card:add_to_deck(...)
+        local ret = add_to_deck_ref(self, ...)
+        if lovely_starter_locked(self) then lovely_clean_stickers(self) end
+        return ret
+    end
+
+    if pokermon and pokermon.backend_evolve then
+        local backend_evolve_ref = pokermon.backend_evolve
+        pokermon.backend_evolve = function(card, to_key, energize_amount)
+            local locked = lovely_starter_locked(card)
+            local virus = card and card.ability
+                and (card.ability.maelmc_pokerus or card.ability.pokerus)
+            local ret = backend_evolve_ref(card, to_key, energize_amount)
+            if locked and card and card.ability then
+                if virus then card.ability.maelmc_pokerus = true end
+                lovely_clean_stickers(card)
+            end
+            return ret
+        end
+    end
+end
 
