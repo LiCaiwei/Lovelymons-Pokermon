@@ -136,9 +136,14 @@ local function lovely_clean_stickers(card)
     if not card or not card.ability then return end
     for sticker_key, sticker in pairs(SMODS.Stickers or {}) do
         if sticker_key ~= "eternal" and not lovely_is_virus_sticker(sticker_key) then
-            pcall(function()
-                if type(sticker.apply) == "function" then sticker:apply(card, false) end
-            end)
+            -- Only remove stickers that are actually present. PokermonPlus's
+            -- weakened callback deducts energy even when called with false.
+            local active = card.ability[sticker_key] or (sticker_key == "pinned" and card.pinned)
+            if active and sticker_key ~= "sonfive_weakened" then
+                pcall(function()
+                    if type(sticker.apply) == "function" then sticker:apply(card, false) end
+                end)
+            end
             card.ability[sticker_key] = nil
         end
     end
@@ -251,7 +256,14 @@ SMODS.Booster {
         local name = pool[i or 1]
         local key = name and starter_key(name)
         if not key then return nil end
-        local created = SMODS.create_card { set = "Joker", key = key, area = G.pack_cards, no_edition = true, skip_materialize = true }
+        -- Block the real weakened roll during this synchronous creation as
+        -- well: removing its badge afterward cannot undo its energy penalty.
+        local weakened = SMODS.Stickers and SMODS.Stickers.sonfive_weakened
+        local previous_should_apply = weakened and rawget(weakened, "should_apply")
+        if weakened then weakened.should_apply = function() return false end end
+        local ok, created = pcall(SMODS.create_card, { set = "Joker", key = key, area = G.pack_cards, no_edition = true, skip_materialize = true })
+        if weakened then weakened.should_apply = previous_should_apply end
+        if not ok then error(created, 0) end
         created.sticker = nil
         created.sticker_run = nil
         lovely_clean_stickers(created)
