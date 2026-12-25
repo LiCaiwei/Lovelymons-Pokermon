@@ -20,7 +20,8 @@ end
 
 local function alive(j)
     local e = j and j.ability and j.ability.extra
-    return j and G.jokers and j.area == G.jokers and not (type(e) == "table" and e.dead)
+    return j and G.jokers and j.area == G.jokers and not j.gone and not j.removed
+        and not j.getting_sliced and not (type(e) == "table" and e.dead)
 end
 
 local function pool()
@@ -46,11 +47,48 @@ local function is_neg(card)
     return card and card.edition and card.edition.negative and true or false
 end
 
-local function spawn_part(neg)
-    local c = SMODS.create_card({ set = "Joker", area = G.jokers, key = WISH })
-    if not c then return end
-    if neg then c:set_edition("e_negative", true) end
-    c:add_to_deck()
+-- A school holds the original saved cards, not newly rolled replacements.
+local function save_part(j)
+    return { neg = is_neg(j), saved = copy_table(j:save()) }
+end
+
+local function spawn_part(part, school)
+    local saved = part.saved
+    if saved and saved.save_fields and saved.save_fields.center == WISH then
+        -- If a pending merge has not yet removed the original, restore it in
+        -- place instead of duplicating its saved identity.
+        for _, j in ipairs(G.jokers.cards) do
+            if saved.unique_val and j.unique_val == saved.unique_val and not j.removed then
+                local e = j.ability and j.ability.extra
+                if type(e) == "table" then e.dead = nil end
+                return
+            end
+        end
+        local c = Card(school.T.x, school.T.y, G.CARD_W, G.CARD_H,
+            G.P_CARDS.empty, G.P_CENTERS.c_base)
+        c:load(copy_table(saved))
+        c.ability.extra.dead = nil
+        c.added_to_deck = false
+        c.joker_added_to_deck_but_debuffed = saved.joker_added_to_deck_but_debuffed
+        G.GAME.used_jokers[WISH] = true
+        -- Reattach passive effects once, without counting as a fresh acquisition.
+        if saved.added_to_deck ~= false and (saved.added_to_deck or not saved.debuff) then
+            c:add_to_deck(true)
+        end
+        G.jokers:emplace(c, nil, saved.facing == "back")
+        -- Card:load restores the precise price and ability.extra_value; do not
+        -- reset the price, stickers, or edition through a new-card roll.
+        c.sell_cost_label = c.facing == "back" and "?" or c.sell_cost
+        return
+    end
+
+    -- Old saves have only the negative-edition flag. Restore what was recorded,
+    -- with no random edition or sticker roll.
+    local c = Card(school.T.x, school.T.y, G.CARD_W, G.CARD_H,
+        G.P_CARDS.empty, G.P_CENTERS[WISH])
+    if part.neg then c:set_edition("e_negative", true, true) end
+    G.GAME.used_jokers[WISH] = true
+    c:add_to_deck(true)
     G.jokers:emplace(c)
     c:set_cost()
 end
@@ -59,14 +97,24 @@ local function merge_up(self, card)
     local e = card.ability.extra
     local list = pool()
     if #list < (e.goal or 5) then return end
-    local parts = {}
+    local parts, members = {}, {}
     for _, j in ipairs(list) do
         if j ~= card then
-            parts[#parts + 1] = { neg = is_neg(j) }
-            j.ability.extra.dead = true
-            pokermon.remove_card(j, card)
+            parts[#parts + 1] = save_part(j)
+            members[#members + 1] = j
         end
     end
+    for _, j in ipairs(members) do j.ability.extra.dead = true end
+    -- A merge is temporary storage, not destruction. Delay removal until the
+    -- current blind-selection callback finishes iterating over jokers.
+    G.E_MANAGER:add_event(Event({func = function()
+        for _, j in ipairs(members) do
+            if j.area == G.jokers and not j.removed and j.ability.extra.dead then
+                j:remove()
+            end
+        end
+        return true
+    end}))
     e.parts = parts
     e.form = 1
     e.merge_hand = G.GAME.current_round and G.GAME.current_round.hands_played or 0
@@ -90,7 +138,7 @@ local function break_up(self, card)
     if victim and victim > 0 then table.remove(parts, victim) end
     e.parts = {}
     e.form = 0
-    for _, p in ipairs(parts) do spawn_part(p.neg) end
+    for _, p in ipairs(parts) do spawn_part(p, card) end
     self:set_sprites(card)
     card:juice_up(0.5, 0.5)
     card_eval_status_text(card, 'extra', nil, nil, nil, {
@@ -105,7 +153,7 @@ local function release(self, card)
     local parts = e.parts or {}
     e.parts = {}
     e.form = 0
-    for _, p in ipairs(parts) do spawn_part(p.neg) end
+    for _, p in ipairs(parts) do spawn_part(p, card) end
     self:set_sprites(card)
     card:juice_up(0.5, 0.5)
     card_eval_status_text(card, 'extra', nil, nil, nil, {
@@ -167,6 +215,7 @@ local wishiwashi = {
     calculate = function(self, card, context)
         local cfg = self.config.extra
         local e = card.ability.extra or {}
+        if e.dead then return end
 
         if context.setting_blind and not context.blueprint then
             if card == first_wish() then
