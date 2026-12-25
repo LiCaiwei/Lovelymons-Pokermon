@@ -192,6 +192,7 @@ assert(SMODS.load_file("src/primal_orb.lua"))()
 assert(SMODS.load_file("src/gmax_state.lua"))()
 assert(SMODS.load_file("src/quests.lua"))()
 assert(SMODS.load_file("src/decks.lua"))()
+assert(SMODS.load_file("src/held_form_sale.lua"))()
 SMODS.current_mod.lovely_prepare_pages()
 
 if _G.lovely_starter_gens then
