@@ -18,10 +18,10 @@ Lovelymons is a fan-made expansion mod for the Balatro mod Pokermon, adding new 
 
 | | |
 |---|---|
-| ![Froakie evolution line](docs/screenshots/froakie-evolution.png) | ![Gigantamax forms](https://aka.doubaocdn.com/s/V6GyV8YWYx) |
-| Froakie evolution line | Gigantamax forms |
-| ![Partner Pikachu and Partner Eevee](https://aka.doubaocdn.com/s/1Lhhdj3MA1) | ![Nihilego and Lusamine](https://aka.doubaocdn.com/s/3tNwy5qhAD) |
-| Partner Pikachu and Partner Eevee | Nihilego and Lusamine |
+| ![Gigantamax forms](https://aka.doubaocdn.com/s/V6GyV8YWYx) | ![Partner Pikachu and Partner Eevee](https://aka.doubaocdn.com/s/1Lhhdj3MA1) |
+| Gigantamax forms | Partner Pikachu and Partner Eevee |
+| ![Nihilego and Lusamine](https://aka.doubaocdn.com/s/3tNwy5qhAD) | |
+| Nihilego and Lusamine | |
 
 ## Required Dependencies
 
