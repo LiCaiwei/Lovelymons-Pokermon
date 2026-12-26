@@ -68,7 +68,6 @@ end
 local snivy = {
     name = "snivy",
     inject_prefix = "poke",
-    designer = "Licaiwei",
     config = { extra = { booster_size_mod = 1, mult = 10, planets_used = 0 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, card)
         local e = (card and card.ability and card.ability.extra) or self.config.extra
@@ -113,7 +112,6 @@ local snivy = {
 local servine = {
     name = "servine",
     inject_prefix = "poke",
-    designer = "Licaiwei",
     config = { extra = { booster_size_mod = 1, per_gap = 5, planets_used = 0 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, card)
         local e = (card and card.ability and card.ability.extra) or self.config.extra
@@ -166,7 +164,6 @@ local servine = {
 local serperior = {
     name = "serperior",
     inject_prefix = "poke",
-    designer = "Licaiwei",
     config = { extra = { booster_size_mod = 1, per_gap = 5, x_per_gap = 0.1, level_up = 1 } },
     loc_vars = function(self, info_queue, card)
         local e = (card and card.ability and card.ability.extra) or self.config.extra

@@ -79,7 +79,6 @@ end
 
 local hisuian_qwilfish = {
     name = "hisuian_qwilfish",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, per = 10, hazard_multi = 2, chips = 0 }, evo_rqmt = 160 },
     loc_vars = function(self, info_queue, card)
         hazard_info(info_queue)
@@ -137,7 +136,6 @@ local hisuian_qwilfish = {
 
 local overqwil = {
     name = "overqwil",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, hazard_max = 1, per = 10, hazard_multi = 2, chips = 0, share = 0.25 } },
     loc_vars = function(self, info_queue, card)
         hazard_info(info_queue)

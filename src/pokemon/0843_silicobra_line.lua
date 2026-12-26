@@ -51,7 +51,7 @@ end
 local function make(name, stage, rarity, cost, extra, attributes)
     return {
         name = name, stage = stage, rarity = rarity, cost = cost,
-        gen = 8, ptype = "Earth", designer = "Licaiwei",
+        gen = 8, ptype = "Earth",
         blueprint_compat = true, perishable_compat = true, eternal_compat = true,
         config = {extra = extra}, attributes = attributes,
         loc_vars = function(self, queue, card)

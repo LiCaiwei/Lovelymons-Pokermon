@@ -1,15 +1,25 @@
 local starter_gens = _G.lovely_starter_gens
 
 local starter_prefixes = { "j_lovely_", "j_poke_" }
+local starter_names = {}
+for _, gen in ipairs(starter_gens) do
+    for _, name in ipairs(gen[2]) do starter_names[name] = true end
+end
 
-local function starter_key(name)
-    if not (G and G.P_CENTERS) then return nil end
+local function starter_key(name, allow_banned)
+    if not (starter_names[name] and G and G.P_CENTERS) then return nil end
+    local banned = G.GAME and G.GAME.banned_keys or {}
+    local function eligible(key)
+        local c = G.P_CENTERS[key]
+        return c and c.set == "Joker" and c.name == name and (allow_banned or not banned[key])
+    end
     for _, prefix in ipairs(starter_prefixes) do
-        if G.P_CENTERS[prefix .. name] then return prefix .. name end
+        local key = prefix .. name
+        if eligible(key) then return key end
     end
     local found = {}
     for key in pairs(G.P_CENTERS) do
-        if key:match("^j_%a+_" .. name .. "$") then
+        if key:match("^j_[%w_]+_" .. name .. "$") and eligible(key) then
             found[#found + 1] = key
         end
     end
@@ -31,6 +41,67 @@ local function available_gens()
         end
     end
     return out
+end
+
+local function choose_generation()
+    local gens = available_gens()
+    if #gens == 0 then return {} end
+    local gen = pseudorandom_element(gens, pseudoseed("lovely_starter_gen"))
+    G.GAME.lovely_starter_pool = gen.pool
+    G.GAME.lovely_starter_label = gen.label
+    return gen.pool
+end
+
+local function starter_for_slot(index)
+    -- Saved pools and boosted pack sizes can outlive the initial selection.
+    -- Revalidate the whitelist rather than ever passing nil to create_card.
+    local pool, seen = {}, {}
+    for _, name in ipairs(G.GAME.lovely_starter_pool or {}) do
+        if starter_key(name) and not seen[name] then
+            pool[#pool + 1], seen[name] = name, true
+        end
+    end
+    if #pool == 0 then
+        pool = choose_generation()
+        for _, name in ipairs(pool) do seen[name] = true end
+    end
+    local extra = {}
+    for _, gen in ipairs(starter_gens) do
+        for _, name in ipairs(gen[2]) do
+            if starter_key(name) and not seen[name] then
+                extra[#extra + 1], seen[name] = name, true
+            end
+        end
+    end
+    while #pool < index and #extra > 0 do
+        local name = pseudorandom_element(extra, pseudoseed("lovely_starter_extra_" .. (#pool + 1)))
+        pool[#pool + 1] = name
+        for j, candidate in ipairs(extra) do
+            if candidate == name then table.remove(extra, j) break end
+        end
+    end
+    G.GAME.lovely_starter_pool = pool
+    if #pool > 0 then
+        return starter_key(pool[(index - 1) % #pool + 1])
+    end
+
+    -- A pack is not opened with an empty eligible pool. If every eligibility
+    -- flag changes after opening, keep an exact registered starter rather
+    -- than falling through to the game's unrelated random Joker pool.
+    for _, gen in ipairs(starter_gens) do
+        for _, name in ipairs(gen[2]) do
+            local key = starter_key(name, true)
+            if key then return key, true end
+        end
+    end
+end
+
+local function direct_starter_card(key)
+    local area = G.pack_cards
+    local center = G.P_CENTERS[key]
+    return Card(area.T.x + area.T.w / 2, area.T.y, G.CARD_W, G.CARD_H,
+        nil, center, {bypass_discovery_center = true, bypass_discovery_ui = true,
+            bypass_back = G.GAME.selected_back and G.GAME.selected_back.pos})
 end
 
 local function apply_effects()
@@ -179,10 +250,12 @@ local function open_pack(key, size)
             negative_info = true,
         }
     )
+    local game = G.GAME
     local skip_anim = AG ~= nil
-    if skip_anim then AG.skip_booster_animation = true end
     G.E_MANAGER:add_event(Event {
         func = function()
+            if G.GAME ~= game then return true end
+            if skip_anim then AG.skip_booster_animation = true end
             local booster = SMODS.create_card { key = key, area = G.play }
             booster.states.visible = false
             booster.T.x = G.play.T.x + G.play.T.w / 2 - G.CARD_W * 1.27 / 2
@@ -221,14 +294,15 @@ end
 local function offer_starter()
     if G.GAME.lovely_starter_offered then return end
     G.GAME.lovely_starter_offered = true
-    local gens = available_gens()
-    if #gens == 0 then return end
-    local gen = pseudorandom_element(gens, pseudoseed("lovely_starter_gen"))
-    G.GAME.lovely_starter_pool = gen.pool
-    G.GAME.lovely_starter_label = gen.label
+    local game = G.GAME
+    -- Other mods populate banned_keys during reset_game_globals, after a
+    -- deck's apply callback. Select only when the new run is initialized.
     lovely_defer(function()
+        if G.GAME ~= game then return end
         lovely_defer(function()
-            open_pack("p_lovely_starter_mon", #gen.pool)
+            if G.GAME ~= game then return end
+            local pool = choose_generation()
+            if #pool > 0 then open_pack("p_lovely_starter_mon", #pool) end
         end)
     end)
 end
@@ -243,27 +317,28 @@ SMODS.Booster {
     no_collection = true,
     cost = 0,
     create_card = function(self, card, i)
-        local pool = G.GAME.lovely_starter_pool
-        if not pool or #pool == 0 then
-            local gens = available_gens()
-            if #gens > 0 then
-                pool = pseudorandom_element(gens, pseudoseed("lovely_starter_gen")).pool
-                G.GAME.lovely_starter_pool = pool
-            else
-                pool = {}
-            end
-        end
-        local name = pool[i or 1]
-        local key = name and starter_key(name)
+        local key, direct = starter_for_slot(i or 1)
         if not key then return nil end
         -- Block the real weakened roll during this synchronous creation as
         -- well: removing its badge afterward cannot undo its energy penalty.
         local weakened = SMODS.Stickers and SMODS.Stickers.sonfive_weakened
         local previous_should_apply = weakened and rawget(weakened, "should_apply")
         if weakened then weakened.should_apply = function() return false end end
-        local ok, created = pcall(SMODS.create_card, { set = "Joker", key = key, area = G.pack_cards, no_edition = true, skip_materialize = true })
+        local ok, created
+        if direct then
+            ok, created = pcall(direct_starter_card, key)
+        else
+            ok, created = pcall(SMODS.create_card, { set = "Joker", key = key, area = G.pack_cards, no_edition = true, skip_materialize = true })
+        end
         if weakened then weakened.should_apply = previous_should_apply end
         if not ok then error(created, 0) end
+        -- Vanilla create_card can silently ignore a forced banned key.
+        -- Verify the actual center, and construct the requested one directly
+        -- if a mod replaced it; do not expose a non-starter to the chooser.
+        if not (created and created.config and created.config.center == G.P_CENTERS[key]) then
+            if created and created.remove then created:remove() end
+            created = direct_starter_card(key)
+        end
         created.sticker = nil
         created.sticker_run = nil
         lovely_clean_stickers(created)

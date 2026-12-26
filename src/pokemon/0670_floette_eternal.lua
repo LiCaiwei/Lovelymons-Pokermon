@@ -100,7 +100,6 @@ end
 
 local floette_eternal = {
     name = "floette_eternal",
-    designer = "Licaiwei",
     config = { extra = { x_mult = 1, per = 0.5 } },
     loc_vars = function(self, info_queue, card)
         if info_queue then
@@ -151,7 +150,6 @@ local floette_eternal = {
 
 local mega_floette = {
     name = "mega_floette",
-    designer = "Licaiwei",
     config = { extra = { x_mult = 1, inherited = false } },
     loc_vars = function(self, info_queue, card)
         if info_queue then

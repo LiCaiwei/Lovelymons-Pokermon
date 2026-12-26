@@ -23,7 +23,6 @@ end
 
 local bergmite = {
     name = "bergmite",
-    designer = "Licaiwei",
     config = { extra = { chips = 50, per = 25, steel_scored = 0, stone_scored = 0 }, evo_rqmt = 12 },
     loc_vars = function(self, info_queue, card)
         if info_queue then
@@ -91,7 +90,6 @@ local bergmite = {
 
 local avalugg = {
     name = "avalugg",
-    designer = "Licaiwei",
     config = { extra = { chips = 100, per = 50 } },
     loc_vars = function(self, info_queue, card)
         if info_queue then
@@ -140,7 +138,6 @@ local avalugg = {
 
 local hisuian_avalugg = {
     name = "hisuian_avalugg",
-    designer = "Licaiwei",
     config = { extra = { chips = 100, per = 50 } },
     loc_vars = function(self, info_queue, card)
         if info_queue then

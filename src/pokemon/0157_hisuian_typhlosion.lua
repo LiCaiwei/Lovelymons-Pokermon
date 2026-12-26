@@ -8,7 +8,7 @@ end
 local hisuian_typhlosion = {
     name = "hisuian_typhlosion",
     inject_prefix = "poke",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { d_size = 1, mult = 16, discard_req = 15, discard_count = 0, Xmult = 0.5, pending_x = false } },
     rarity = "poke_safari",
     cost = 10,

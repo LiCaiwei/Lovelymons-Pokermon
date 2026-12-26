@@ -10,19 +10,12 @@ local function refresh(card)
     if center and center.set_sprites then center:set_sprites(card) end
 end
 
-local function in_hand(card, hand)
-    if not hand then return false end
-    for _, c in ipairs(hand) do
-        if c == card then return true end
-    end
-    return false
-end
-
 local function restore(card, removed)
     if not card or not card.ability or not card.ability.extra then return end
     local e = card.ability.extra
+    if removed then e.shattered = true end
+    e.pending_break = nil
     if not e.broken then return end
-    if removed and in_hand(removed, e.last_hand) then return end
     e.broken = false
     e.last_hand = nil
     card.ability.perma_debuff = nil
@@ -53,7 +46,7 @@ end
 
 local eiscue = {
     name = "eiscue",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { broken = false } },
     loc_vars = function(self, info_queue, center) return { vars = {} } end,
     rarity = 2,
@@ -93,6 +86,11 @@ local eiscue = {
     end,
     calculate = function(self, card, context)
         local e = card.ability.extra
+        if context.end_of_round and not context.blueprint then
+            restore(card)
+            e.shattered = nil
+            return
+        end
         if context.repetition and context.cardarea == G.play then
             if SMODS.has_enhancement(context.other_card, "m_glass") then
                 return {
@@ -103,8 +101,11 @@ local eiscue = {
             end
         end
         if context.after and not context.blueprint and not e.broken and not e.pending_break then
-            local round = G.GAME.current_round
-            if round and (round.hands_played or 0) == 0 then
+            local has_glass = false
+            for _, c in ipairs(context.full_hand or {}) do
+                if SMODS.has_enhancement(c, "m_glass") then has_glass = true break end
+            end
+            if has_glass then
                 e.pending_break = true
                 local hand = {}
                 for _, c in ipairs(context.full_hand or {}) do
@@ -118,7 +119,7 @@ local eiscue = {
                         if card and card.ability and card.ability.extra then
                             local ex = card.ability.extra
                             ex.pending_break = nil
-                            if not ex.broken then
+                            if not ex.broken and not ex.shattered then
                                 ex.broken = true
                                 ex.last_hand = hand
                                 card.ability.perma_debuff = true
@@ -131,6 +132,7 @@ local eiscue = {
                                     instant = true,
                                 })
                             end
+                            ex.shattered = nil
                         end
                         return true
                     end,

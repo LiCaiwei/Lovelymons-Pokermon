@@ -176,16 +176,6 @@ local lovely_zh = {
                     "计分时{C:attention}倍率{}变为当前的{C:attention}立方{}",
                 },
             },
-            j_lovely_pachirisu = {
-                name = "帕奇利兹",
-                text = {
-                    "Boss盲注禁用{{C:attention}宝可梦{}时",
-                    "优先禁用此宝可梦",
-                    "{br:2}ERROR - CONTACT STEAK",
-                    "出售未被{C:attention}削弱{}的此宝可梦时",
-                    "本局游戏的出牌次数{C:attention}+1{}",
-                },
-            },
             j_lovely_rotomstereo = {
                 name = "嗨high洛托姆",
                 text = {
@@ -1166,9 +1156,10 @@ local lovely_zh = {
                     "携带{C:attention}冰之石{}",
                     "{br:2}ERROR - CONTACT STEAK",
                     "打出的{C:attention}玻璃牌{}额外触发一次",
+                    "并{C:inactive}削弱{}此宝可梦",
                     "{br:2}ERROR - CONTACT STEAK",
-                    "每回合首次出牌后，{C:inactive}削弱{}此宝可梦",
-                    "当有{C:attention}玻璃牌{}碎裂后，{C:green}复原{}自身",
+                    "当有{C:attention}玻璃牌{}碎裂后或回合结束时",
+                    "{C:green}复原{}",
                 },
             },
             j_lovely_morpeko = {

@@ -211,7 +211,7 @@ local function family(name, stage, cost, base, step, rounds, evolution)
     end
 
     return {
-        name = name, designer = "Licaiwei", gen = 8, stage = stage, cost = cost,
+        name = name, gen = 8, stage = stage, cost = cost,
         rarity = stage == "Basic" and 2 or "poke_safari", ptype = "Fire",
         blueprint_compat = true, perishable_compat = stage == "Two", eternal_compat = true,
         poke_custom_values_to_keep = changes_type and { "kick_old_type", "kick_old_sticker", "kick_right" } or nil,

@@ -120,7 +120,7 @@ local function make(name, stage, rarity, cost, mult, permanent, factor, evolutio
         if evolution then return pokermon.level_evo(self, card, ctx, evolution) end
     end
     return {
-        name = name, designer = not giant and "Licaiwei" or nil,
+        name = name,
         rarity = rarity, cost = cost, gen = 8, stage = stage, ptype = "Grass",
         config = {extra = fresh()},
         blueprint_compat = true, perishable_compat = false, eternal_compat = true,

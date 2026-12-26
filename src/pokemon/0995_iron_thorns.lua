@@ -13,7 +13,7 @@ end
 local iron_thorns = {
     dependencies = { "GemPokermon" },
     name = "iron_thorns",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { chips = 0, chips_mod = 15, Xmult = 1, Xmult_mod = 0.5 } },
     rarity = "Gem_future_paradox",
     cost = 15,

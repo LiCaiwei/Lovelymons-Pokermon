@@ -60,7 +60,7 @@ local function team_mult(card)
     return n
 end
 local pikachu = {
-    partner_cash=cash_mult, name="partner_pikachu", designer="Licaiwei", atlas="partners", pos={x=0,y=0}, poke_no_custom_atlas=true, ptype="Lightning",
+    partner_cash=cash_mult, name="partner_pikachu", atlas="partners", pos={x=0,y=0}, poke_no_custom_atlas=true, ptype="Lightning",
     stage="Basic", gen=1, rarity="lovely_bond", cost=10, in_pool=exclusive,
     eternal_compat=true, perishable_compat=false, blueprint_compat=true,
     config={extra={spent=0, boosts=0}},
@@ -147,7 +147,7 @@ local function full(card,c)
     end
 end
 local eevee = {
-    partner_team=team_mult, name="partner_eevee", designer="Licaiwei", atlas="partners", pos={x=1,y=0}, poke_no_custom_atlas=true, ptype="Colorless",
+    partner_team=team_mult, name="partner_eevee", atlas="partners", pos={x=1,y=0}, poke_no_custom_atlas=true, ptype="Colorless",
     stage="Basic", gen=1, rarity="lovely_bond", cost=10, in_pool=exclusive,
     eternal_compat=true, perishable_compat=false, blueprint_compat=true,
     config={extra={moves="",hand_played="High Card",per_evo=5}},

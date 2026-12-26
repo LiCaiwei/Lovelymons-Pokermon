@@ -29,7 +29,7 @@ end
 local galarian_zapdos = {
     name = "galarian_zapdos",
     pokermon_sprite = pick_sprite({ "galarian_zapdos", "zapdos" }),
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { money_mod = MONEY_MOD, chip_mod = CHIP_MOD } },
     rarity = 4,
     cost = 20,

@@ -97,7 +97,6 @@ local lusamine = {
     rarity = 3,
     cost = 8,
     artist = "Licaiwei",
-    designer = "Licaiwei",
     gen = 7,
     stage = "Other",
     atlas = "jokers",

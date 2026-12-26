@@ -176,16 +176,6 @@ local lovely_en = {
                     "When scoring, {C:attention}Mult{} becomes its current value {C:attention}cubed{}",
                 },
             },
-            j_lovely_pachirisu = {
-                name = "Pachirisu",
-                text = {
-                    "When a Boss Blind disables {C:attention}Pokémon{},",
-                    "this Pokémon is disabled first",
-                    "{br:2}ERROR - CONTACT STEAK",
-                    "Selling this Pokémon while it is not {C:attention}debuffed{}",
-                    "gives {C:attention}+1{} hand for the rest of the run",
-                },
-            },
             j_lovely_rotomstereo = {
                 name = "Hi-High Rotom",
                 text = {

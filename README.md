@@ -53,7 +53,7 @@ Lovelymons does not include any of the dependencies above. Please install them s
 
 ## Credits
 
-- Lovelymons design and implementation: Licaiwei
+- Lovelymons implementation: Licaiwei
 - Pokermon: InertSteak and contributors
 - Agarmons: original authors
 - Pokermon-Maelmc: Maelmc

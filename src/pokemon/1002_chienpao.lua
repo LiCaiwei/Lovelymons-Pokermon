@@ -38,7 +38,7 @@ end
 local chienpao = {
     name = "chienpao",
     pokermon_sprite = "chienpao",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { Xmult = 1, Xmult_mod = 0.15, chips = 0, chip_mod = 30, escale = 0.5 } },
     rarity = 4,
     cost = 8,

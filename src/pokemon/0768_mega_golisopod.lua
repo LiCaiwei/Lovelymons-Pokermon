@@ -32,7 +32,7 @@ end
 local mega_golisopod = {
     name = "mega_golisopod",
     dependencies = { "NachosPokermonDip" },
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { h_size = 1, x_mult = 4, extra_first = false } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra

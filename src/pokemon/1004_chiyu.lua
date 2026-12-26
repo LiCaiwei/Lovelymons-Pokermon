@@ -38,7 +38,7 @@ end
 local chiyu = {
     name = "chiyu",
     pokermon_sprite = "chiyu",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = 6, xmult_hand = 1.5, hits = 0 } },
     rarity = 4,
     cost = 8,

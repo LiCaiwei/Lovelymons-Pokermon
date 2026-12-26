@@ -176,7 +176,6 @@ table.insert(POKE_EVO_OVERRIDES, {"froakie", "frogadier", "greninja"})
 local froakie = {
     name = "froakie",
     poke_custom_values_to_keep = bond_keep,
-    designer = "Licaiwei",
     config = { extra = { d_size = 1, mult = 3, triggers = 0, mult_v = 2 }, evo_rqmt = 30 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -221,7 +220,6 @@ local froakie = {
 local frogadier = {
     name = "frogadier",
     poke_custom_values_to_keep = bond_keep,
-    designer = "Licaiwei",
     config = { extra = { d_size = 1, mult = 4, chips = 30, flushes = 0 }, evo_rqmt = 10 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -256,7 +254,6 @@ local frogadier = {
 local greninja = {
     name = "greninja",
     poke_custom_values_to_keep = bond_keep,
-    designer = "Licaiwei",
     config = { extra = { d_size = 1, mult = 4, chips = 30 } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -316,7 +313,6 @@ local greninja = {
 local mega_greninja = {
     name = "mega_greninja",
     poke_custom_values_to_keep = bond_keep,
-    designer = "Licaiwei",
     config = { extra = { d_size = 1, x_same = 1.3, x_per_same = 0.1 } },
     loc_vars = function(self, info_queue, card)
         if info_queue then info_queue[#info_queue+1] = {set="Other",key="lovely_protean"} end
@@ -353,7 +349,6 @@ local mega_greninja = {
 
 local greninja_ash = {
     name = "greninja_ash",
-    designer = "Licaiwei",
     artist = "Licaiwei",
     atlas = "jokers",
     -- Use the registered Shiny suffix only, skip the second shiny_ prefix lookup.

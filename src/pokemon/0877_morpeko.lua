@@ -35,7 +35,7 @@ end
 local morpeko = {
     name = "morpeko",
     pokermon_sprite = "morpeko",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = {
         form = 0,
         xmult = 1,

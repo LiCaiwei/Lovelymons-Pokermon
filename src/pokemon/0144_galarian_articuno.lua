@@ -24,7 +24,7 @@ end
 local galarian_articuno = {
     name = "galarian_articuno",
     pokermon_sprite = pick_sprite({ "galarian_articuno", "articuno" }),
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { last_round = -1 } },
     rarity = 4,
     cost = 20,

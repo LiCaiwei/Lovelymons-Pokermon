@@ -165,7 +165,7 @@ end
 
 local wishiwashi = {
     name = "wishiwashi",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { form = 0, parts = {}, chips = 8, gain = 0.3, goal = 5, merge_hand = 0 } },
     loc_vars = function(self, info_queue, center)
         local cfg = self.config.extra

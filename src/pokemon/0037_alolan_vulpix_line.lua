@@ -93,7 +93,7 @@ end
 
 local alolan_vulpix = {
     name = "alolan_vulpix",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { num = 1, dem = 3 } },
     item_req = "icestone",
     loc_vars = function(self, info_queue, center)
@@ -120,7 +120,7 @@ local alolan_vulpix = {
 
 local alolan_ninetales = {
     name = "alolan_ninetales",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { num = 1, dem = 2 } },
     loc_vars = function(self, info_queue, center)
         local e = center.ability.extra

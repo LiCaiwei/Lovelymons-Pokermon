@@ -115,7 +115,6 @@ end
 
 local rowlet = {
     name = "rowlet",
-    designer = "Licaiwei",
     config = { extra = { plays = 1, mult = 10, rounds = 0 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -161,7 +160,6 @@ local rowlet = {
 
 local dartrix = {
     name = "dartrix",
-    designer = "Licaiwei",
     config = { extra = { plays = 1, perma_mult = 3, x_mult = 1.3, rounds = 0, trips = 0 }, evo_rounds = 5, evo_trips = 5 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -227,7 +225,6 @@ local dartrix = {
 
 local decidueye = {
     name = "decidueye",
-    designer = "Licaiwei",
     config = { extra = { plays = 1, perma_mult = 5, x_per_same = 0.3 } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -279,7 +276,6 @@ local decidueye = {
 
 local hisuian_decidueye = {
     name = "hisuian_decidueye",
-    designer = "Licaiwei",
     config = { extra = { plays = 1, chips = 30, mult = 10, x_mult = 3 } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra

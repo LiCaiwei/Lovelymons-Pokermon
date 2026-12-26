@@ -71,7 +71,6 @@ end
 
 local oshawott = {
     name = "oshawott",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, mult = 10, rounds = 0 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, card)
         hazard_info(info_queue)
@@ -122,7 +121,6 @@ local oshawott = {
 
 local dewott = {
     name = "dewott",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, mult = 5, mult_v2 = true, scored = 0, discarded = 0 }, evo_rqmt = 15, evo_discard = 15 },
     loc_vars = function(self, info_queue, card)
         hazard_info(info_queue)
@@ -218,7 +216,6 @@ local dewott = {
 
 local samurott = {
     name = "samurott",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, mult = 5, samurott_mult_v2 = true, Xmult = 1.5 } },
     loc_vars = function(self, info_queue, card)
         hazard_info(info_queue)
@@ -259,7 +256,6 @@ local samurott = {
 
 local hisuian_samurott = {
     name = "hisuian_samurott",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, mult = 0, mult_mod = 3, x_per = 0.75, x_round = 0 } },
     loc_vars = function(self, info_queue, card)
         hazard_info(info_queue)

@@ -76,7 +76,6 @@ end
 
 local pawmi = {
     name = "pawmi",
-    designer = "Licaiwei",
     config = {extra = {chip_gain = 5, permanent_gain = true, rounds = 0}, evo_rqmt = 4},
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -117,7 +116,6 @@ local pawmi = {
 
 local pawmo = {
     name = "pawmo",
-    designer = "Licaiwei",
     config = {
         extra = {
             chip_gain = 10, permanent_gain = true,
@@ -161,7 +159,6 @@ local pawmo = {
 
 local pawmot = {
     name = "pawmot",
-    designer = "Licaiwei",
     config = {
         extra = {
             chip_gain = 20,

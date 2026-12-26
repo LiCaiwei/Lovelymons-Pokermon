@@ -79,7 +79,7 @@ end
 
 local hisuian_voltorb = {
     name = "hisuian_voltorb",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 6, exhausted = false, volatile = "left" } },
     rarity = 1,
     cost = 4,
@@ -109,7 +109,7 @@ local hisuian_voltorb = {
 
 local hisuian_electrode = {
     name = "hisuian_electrode",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 12, odds_num = 1, odds_den = 2, exhausted = false, volatile = "left" } },
     rarity = "poke_safari",
     cost = 10,

@@ -12,7 +12,7 @@ local function make(name, stage, rarity, cost, gain)
     end
     return {
         name = name, stage = stage, rarity = rarity, cost = cost,
-        designer = "Licaiwei&Hans", gen = 9, ptype = "Water",
+        designer = "Hans", gen = 9, ptype = "Water",
         blueprint_compat = true, perishable_compat = false, eternal_compat = true,
         lovely_energy_cap = (first or middle) and 3 or nil,
         attributes = {"chips", "passive", first and "round_evo" or middle and "scaling_evo" or nil},

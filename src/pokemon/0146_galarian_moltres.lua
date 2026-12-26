@@ -52,7 +52,7 @@ end
 local galarian_moltres = {
     name = "galarian_moltres",
     pokermon_sprite = pick_sprite({ "galarian_moltres", "moltres" }),
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = {} },
     rarity = 4,
     cost = 20,

@@ -171,7 +171,7 @@ local function reward(i)
 end
 local joker={
   name="alcremiepop",atlas="jokers",pos={x=6,y=0},poke_no_custom_atlas=true,
-  rarity="poke_safari",cost=12,stage="Two",ptype="Fairy",gen=8,designer="Licaiwei",artist="Licaiwei",
+  rarity="poke_safari",cost=12,stage="Two",ptype="Fairy",gen=8,artist="Licaiwei",
   blueprint_compat=false,perishable_compat=true,eternal_compat=true,
   custom_pool_func=true,in_pool=function() return false end,
   config={extra={money=6,lovely_sweet_ids=""}},

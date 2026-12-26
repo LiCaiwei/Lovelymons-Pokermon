@@ -86,7 +86,7 @@ end
 local cramorant = {
     name = "cramorant",
     atlas = "jokers", pos = {x=0,y=0}, poke_no_custom_atlas = true,
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = {extra = {kind=0, basic=80, fish=150, fish_mult=15, pika_xmult=3, cash=3}},
     rarity = 3, cost = 7, gen = 8, stage = "Basic", ptype = "Water",
     blueprint_compat = false, perishable_compat = true, eternal_compat = true,

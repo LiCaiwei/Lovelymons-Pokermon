@@ -26,7 +26,6 @@ end
 
 local rotomstereo = {
     name = "rotomstereo",
-    designer = "Licaiwei",
     artist = "Licaiwei",
     atlas = "jokers",
     poke_no_custom_atlas = true,

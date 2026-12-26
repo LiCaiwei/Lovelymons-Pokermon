@@ -52,7 +52,7 @@ end
 
 local sprigatito = {
     name = "sprigatito",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { growth = 1, seeds_scored = 0 }, evo_rqmt = 8 },
     loc_vars = function(self, info_queue, center)
         info_queue[#info_queue + 1] = G.P_CENTERS.m_poke_seed
@@ -126,7 +126,7 @@ local sprigatito = {
 
 local floragato = {
     name = "floragato",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { growth = 1, flowers_bloomed = 0 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, center)
         info_queue[#info_queue + 1] = G.P_CENTERS.m_poke_seed
@@ -184,7 +184,7 @@ local floragato = {
 
 local meowscarada = {
     name = "meowscarada",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { growth = 0 } },
     loc_vars = function(self, info_queue, center)
         info_queue[#info_queue + 1] = { set = "Other", key = "lovely_protean" }

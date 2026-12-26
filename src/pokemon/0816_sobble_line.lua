@@ -117,7 +117,6 @@ end
 
 local sobble = {
     name = "sobble",
-    designer = "Licaiwei",
     config = {extra = {plus_odds = 1, chance = BASE_CHANCE, mult = 20, rounds = 5}},
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -152,7 +151,6 @@ local sobble = {
 
 local drizzile = {
     name = "drizzile",
-    designer = "Licaiwei",
     config = {extra = {plus_odds = 1, chance = BASE_CHANCE, mult = 20, fails = 0, rounds = 5}},
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -187,7 +185,6 @@ local drizzile = {
 
 local inteleon = {
     name = "inteleon",
-    designer = "Licaiwei",
     config = {extra = {plus_odds = 1, chance = BASE_CHANCE, mult = 20, xmult = 1.5, fails = 0}},
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra

@@ -4,7 +4,6 @@ end
 
 local mega_excadrill = {
     name = "mega_excadrill",
-    designer = "Licaiwei",
     config = { extra = { per = 0.2 } },
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue + 1] = { set = 'Other', key = 'exdril_treasure' }

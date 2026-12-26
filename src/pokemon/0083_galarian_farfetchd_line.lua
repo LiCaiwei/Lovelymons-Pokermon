@@ -56,7 +56,7 @@ end
 
 local galarian_farfetchd = {
     name = "galarian_farfetchd",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = {
         extra = { Xmult = 1, Xmult_mod = 0.1, one_hit = 0 },
         evo_rqmt = 3,
@@ -104,7 +104,7 @@ local galarian_farfetchd = {
 
 local sirfetchd = {
     name = "sirfetchd",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = {
         extra = { Xmult = 1, Xmult_mod = 0.2 },
     },

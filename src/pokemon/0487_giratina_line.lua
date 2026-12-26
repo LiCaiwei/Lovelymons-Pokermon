@@ -58,7 +58,6 @@ end
 
 local giratina = {
     name = "giratina",
-    designer = "Licaiwei",
     config = { extra = { bosses = 0, rqmt = 1, rqmt_inc = 2 } },
     loc_vars = function(self, info_queue, card)
         negative_info(info_queue, card)
@@ -105,7 +104,6 @@ local giratina = {
 
 local giratina_origin = {
     name = "giratina_origin",
-    designer = "Licaiwei",
     config = { extra = {} },
     loc_vars = function(self, info_queue, card)
         negative_info(info_queue, card)

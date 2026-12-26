@@ -38,7 +38,7 @@ end
 local wochien = {
     name = "wochien",
     pokermon_sprite = "wochien",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = 4, dollars = 5, escale = 0.5 } },
     rarity = 4,
     cost = 8,

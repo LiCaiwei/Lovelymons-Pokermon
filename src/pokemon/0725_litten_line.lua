@@ -58,7 +58,6 @@ end
 
 local litten = {
     name = "litten",
-    designer = "Licaiwei",
     config = {extra = {high_mult = 5, rounds = 0}, evo_rqmt = 5},
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -115,7 +114,6 @@ local litten = {
 
 local torracat = {
     name = "torracat",
-    designer = "Licaiwei",
     config = {extra = {high_mult = 8, low_chips = 30, two_pairs = 0}, evo_rqmt = 12},
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -177,7 +175,6 @@ local torracat = {
 
 local incineroar = {
     name = "incineroar",
-    designer = "Licaiwei",
     config = {extra = {high_mult = 8, low_chips = 30, x_per_rank = 0.05}},
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra

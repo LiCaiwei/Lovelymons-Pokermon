@@ -106,7 +106,6 @@ end
 
 local flabebe = {
     name = "flabebe",
-    designer = "Licaiwei",
     config = { extra = { per = 1, gain = 0 }, evo_rqmt = 12 },
     loc_vars = function(self, info_queue, card)
         if info_queue then
@@ -163,7 +162,6 @@ local flabebe = {
 
 local floette = {
     name = "floette",
-    designer = "Licaiwei",
     config = { extra = { per = 1, gain = 0, flowers = 0, interest = 0, interest_per = 5 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, card)
         if info_queue then
@@ -232,7 +230,6 @@ local floette = {
 
 local florges = {
     name = "florges",
-    designer = "Licaiwei",
     config = { extra = { per = 1, gain = 0, flowers = 0, interest = 0, interest_per = 5 } },
     loc_vars = function(self, info_queue, card)
         if info_queue then

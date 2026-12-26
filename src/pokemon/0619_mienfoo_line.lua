@@ -1,6 +1,5 @@
 local mienfoo = {
     name = "mienfoo",
-    designer = "Licaiwei",
     config = { extra = { dollars = 4, triggers = 0 }, evo_rqmt = 6 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -39,7 +38,6 @@ local mienfoo = {
 
 local mienshao = {
     name = "mienshao",
-    designer = "Licaiwei",
     config = {
         extra = {
             dollars = 4,

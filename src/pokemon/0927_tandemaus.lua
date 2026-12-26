@@ -48,7 +48,7 @@ end
 
 local tandemaus = {
     name = "tandemaus",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = 2, goal = 10 } },
     loc_vars = function(self, info_queue, center)
         local e = (center and center.ability and center.ability.extra) or {}
@@ -118,7 +118,7 @@ local tandemaus = {
 
 local maushold = {
     name = "maushold",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 10, trials = 10, num = 1, dem = 4, form = 0 } },
     loc_vars = function(self, info_queue, center)
         local cfg = self.config.extra

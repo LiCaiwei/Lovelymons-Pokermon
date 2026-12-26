@@ -72,7 +72,6 @@ end
 
 local paldean_wooper = {
     name = "paldean_wooper",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, mult_per = 1, drawn = 0 }, evo_rqmt = 15 },
     load = function(self, card)
         migrate_balance(card)
@@ -121,7 +120,6 @@ local paldean_wooper = {
 
 local clodsire = {
     name = "clodsire",
-    designer = "Licaiwei",
     config = { extra = { hazard_level = 1, mult_per = 2, x_per = 0.05, x_round = 0 } },
     load = function(self, card)
         migrate_balance(card)

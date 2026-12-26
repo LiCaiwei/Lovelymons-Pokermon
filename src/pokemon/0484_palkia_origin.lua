@@ -77,7 +77,6 @@ end
 local palkia_origin = {
     dependencies = { "Agarmons" },
     name = "palkia_origin",
-    designer = "Licaiwei",
     config = { extra = {} },
     loc_vars = function(self, info_queue, card)
         return { vars = {} }

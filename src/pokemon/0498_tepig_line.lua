@@ -103,7 +103,6 @@ end
 
 local tepig = {
     name = "tepig",
-    designer = "Licaiwei",
     config = { extra = { h_size = 1, mult_per_rank = 1, triggers = 0 }, evo_rqmt = 15 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -150,7 +149,6 @@ local tepig = {
 
 local pignite = {
     name = "pignite",
-    designer = "Licaiwei",
     config = { extra = { h_size = 1, mult_per_rank = 2, triggers = 0 }, evo_rqmt = 15 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -202,7 +200,6 @@ local pignite = {
 
 local emboar = {
     name = "emboar",
-    designer = "Licaiwei",
     config = {
         extra = {
             h_size = 1,
@@ -271,7 +268,6 @@ local emboar = {
 
 local mega_emboar = {
     name = "mega_emboar",
-    designer = "Licaiwei",
     config = { extra = { h_size = 2, x_per_two = 2, escale = 0.25 } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra

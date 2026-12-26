@@ -17,7 +17,7 @@ end
 
 local arrokuda = {
     name = "arrokuda",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { chips = 40, face_mult = 2, rounds = 5 } },
     rarity = 1,
     cost = 4,
@@ -57,7 +57,7 @@ local arrokuda = {
 
 local barraskewda = {
     name = "barraskewda",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { Xmult = 2 } },
     rarity = 2,
     cost = 6,

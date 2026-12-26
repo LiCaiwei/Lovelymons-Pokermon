@@ -46,7 +46,7 @@ end
 local tinglu = {
     name = "tinglu",
     pokermon_sprite = "tinglu",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { chips = 0, chip_mod = 25, all_stone_bonus = 50, escale = 0.5 } },
     rarity = 4,
     cost = 8,

@@ -30,7 +30,7 @@ local primal_kyogre = {
     dependencies = { "Agarmons" },
     name = "primal_kyogre",
     pokermon_sprite = "primal_kyogre",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = {} },
     rarity = 4,
     cost = 20,

@@ -175,7 +175,7 @@ local nightmare = {
     dependencies = { "Agarmons" },
     name = "necrozma",
     pokermon_sprite = "necrozma",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { form = 0, xgain = 1, xstep = 1, xbonus = 0.5 } },
     loc_vars = function(self, info_queue, center)
         local e = (center and center.ability and center.ability.extra) or self.config.extra
@@ -585,7 +585,7 @@ local function entry(name, sprite, form)
         name = name,
         dependencies = { "Agarmons" },
         pokermon_sprite = sprite,
-        designer = "Licaiwei&Hans",
+        designer = "Hans",
         config = { extra = { form = form or 0, xgain = 1, xstep = 1, xbonus = 0.5 } },
         loc_vars = function(self, info_queue, card)
             local e = (card and card.ability and card.ability.extra) or self.config.extra

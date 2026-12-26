@@ -746,10 +746,6 @@ local function register_questbook()
     if G._lovely_questbook_added or not maelmc_add_quest then return end
     G._lovely_questbook_added = true
 
-    local designer = function()
-        return { name = "Licaiwei", colour = G.C.GOLD or G.C.UI.TEXT_LIGHT }
-    end
-
     maelmc_add_quest({
         name = "lovely_quest_giratina_title",
         atlas = "lovely_legend_quests",
@@ -778,7 +774,6 @@ local function register_questbook()
         reward_atlas = "lovely_legends",
         reward_pos = { x = 0, y = 0 },
         set = "Blind",
-        designer = designer,
     })
 
     maelmc_add_quest({
@@ -836,7 +831,6 @@ local function register_questbook()
             return { x = 0, y = 3 }
         end,
         set = "Blind",
-        designer = designer,
     })
 
     maelmc_add_quest({
@@ -899,7 +893,6 @@ local function register_questbook()
             return { x = 0, y = 1 }
         end,
         set = "Blind",
-        designer = designer,
     })
 end
 

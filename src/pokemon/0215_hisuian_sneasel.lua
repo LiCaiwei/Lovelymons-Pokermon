@@ -52,7 +52,7 @@ end
 local hisuian_sneasel = {
     name = "hisuian_sneasel",
     pokermon_sprite = "hisuian_sneasel",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = 2 } },
     rarity = 2,
     cost = 7,
@@ -115,7 +115,7 @@ local hisuian_sneasel = {
 local sneasler = {
     name = "sneasler",
     pokermon_sprite = "sneasler",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = SNEASLER_MULT_GAIN, Xmult = 1, Xmult_mod = SNEASLER_XMULT_GAIN } },
     rarity = 3,
     cost = 10,

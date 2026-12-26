@@ -85,7 +85,7 @@ end
 
 local fuecoco = {
     name = "fuecoco",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = 1, streak = 0 }, evo_rqmt = 10 },
     lovely_energy_cap = 3,
     loc_vars = function(self, info_queue, center)
@@ -134,7 +134,7 @@ local fuecoco = {
 
 local crocalor = {
     name = "crocalor",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = 2, streak = 0 }, evo_rqmt = 30 },
     lovely_energy_cap = 3,
     loc_vars = function(self, info_queue, center)
@@ -206,7 +206,7 @@ local crocalor = {
 
 local skeledirge = {
     name = "skeledirge",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = { mult = 0, mult_mod = 2, Xmult = 1, Xmult_mod = 0.1 } },
     lovely_energy_cap = 3,
     loc_vars = function(self, info_queue, center)

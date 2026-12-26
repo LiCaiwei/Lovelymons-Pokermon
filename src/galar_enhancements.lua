@@ -19,7 +19,7 @@ return function(wild)
         if i == 2 then e.scored = 0 end
         if i == 3 and not wild then e.hits = 0 end
         local j = {
-            name=names[i], gen=8, designer="Licaiwei", ptype=wild and "Psychic" or "Dark",
+            name=names[i], gen=8, ptype=wild and "Psychic" or "Dark",
             stage=({"Basic","One","Two","Gigantamax"})[i],
             rarity=({1,2,"poke_safari","agar_gmax"})[i], cost=({4,6,8,12})[i],
             dependencies=i==4 and {"Agarmons"} or nil,

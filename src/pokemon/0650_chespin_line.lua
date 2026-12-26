@@ -56,7 +56,6 @@ end
 
 local chespin = {
     name = "chespin",
-    designer = "Licaiwei",
     config = { extra = { bonus = 5, rounds = 0 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -100,7 +99,6 @@ local chespin = {
 
 local quilladin = {
     name = "quilladin",
-    designer = "Licaiwei",
     config = { extra = { per = 3, boosted = 0 }, evo_rqmt = 20 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -142,7 +140,6 @@ local quilladin = {
 
 local chesnaught = {
     name = "chesnaught",
-    designer = "Licaiwei",
     config = { extra = { less_per = 3, more_rate = 0.25 } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -185,7 +182,6 @@ local chesnaught = {
 
 local mega_chesnaught = {
     name = "mega_chesnaught",
-    designer = "Licaiwei",
     config = { extra = { diff_per = 5, equal_rate = 1 } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra

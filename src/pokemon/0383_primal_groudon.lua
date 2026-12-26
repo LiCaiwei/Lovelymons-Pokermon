@@ -30,7 +30,7 @@ local primal_groudon = {
     dependencies = { "Agarmons" },
     name = "primal_groudon",
     pokermon_sprite = "primal_groudon",
-    designer = "Licaiwei&Hans",
+    designer = "Hans",
     config = { extra = {} },
     rarity = 4,
     cost = 20,

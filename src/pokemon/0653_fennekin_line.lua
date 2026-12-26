@@ -62,7 +62,6 @@ end
 
 local fennekin = {
     name = "fennekin",
-    designer = "Licaiwei",
     config = { extra = { c_slot = 1, mult = 8, used = 0 }, evo_rqmt = 5 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -102,7 +101,6 @@ local fennekin = {
 
 local braixen = {
     name = "braixen",
-    designer = "Licaiwei",
     config = { extra = { c_slot = 1, mult = 8, used = 0 }, evo_rqmt = 10 },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -142,7 +140,6 @@ local braixen = {
 
 local delphox = {
     name = "delphox",
-    designer = "Licaiwei",
     config = { extra = { c_slot = 1, x_mult = 1.5, tarot_round = nil, escale = 0.25 } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
@@ -190,7 +187,6 @@ local delphox = {
 
 local mega_delphox = {
     name = "mega_delphox",
-    designer = "Licaiwei",
     config = { extra = { c_slot = 1, x_per = 0.15, x_mult = 1, tarot_round = nil } },
     loc_vars = function(self, info_queue, card)
         local e = card.ability.extra
